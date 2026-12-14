@@ -12,8 +12,8 @@ backend:
     uploadMedia: "Upload “{{path}}”"
     deleteMedia: "Hapus “{{path}}”"
 
-site_url: https://adindra-office.netlify.app
-display_url: https://adindra-office.netlify.app
+site_url: https://adindraoffice.id
+display_url: https://adindraoffice.id
 logo_url: /assets/img/logo.png
 
 media_folder: static/assets/uploads

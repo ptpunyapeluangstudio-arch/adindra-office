@@ -1,5 +1,8 @@
 # Website Adindra Office (HTML statis)
 
+**Panduan:** [PANDUAN-DEPLOY.md](PANDUAN-DEPLOY.md) (upload ke hosting & aktivasi dashboard) ·
+[PANDUAN-ADMIN-KLIEN.md](PANDUAN-ADMIN-KLIEN.md) (cara client mengedit website)
+
 Website baru pengganti versi WordPress (tema Finovate + Elementor). Disusun agar memenuhi
 persyaratan umum verifikasi merchant payment gateway (Midtrans, Xendit, DOKU, Duitku, dll.):
 identitas usaha jelas, produk dan harga jelas, alur pemesanan, serta halaman S&K, Privasi,

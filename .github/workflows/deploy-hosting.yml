@@ -1,0 +1,66 @@
+# Build website lalu upload ke hosting (cPanel) lewat FTP setiap ada perubahan di branch main,
+# termasuk perubahan dari dashboard /admin.
+#
+# Secrets (Settings → Secrets and variables → Actions → tab "Secrets"):
+#   FTP_SERVER    mis. ftp.adindraoffice.id
+#   FTP_USERNAME  mis. deploy@adindraoffice.id
+#   FTP_PASSWORD  password akun FTP
+# Variables opsional (tab "Variables"):
+#   FTP_SERVER_DIR  folder tujuan di server, default "./" (akun FTP yang direktorinya public_html)
+#   FTP_PROTOCOL    "ftps" (default) atau "ftp" bila hosting tidak mendukung FTPS
+#   FTP_PORT        default 21
+name: Deploy ke hosting
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-hosting
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Cek konfigurasi FTP
+        id: cfg
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+        run: |
+          if [ -z "$FTP_SERVER" ]; then
+            echo "::warning::Secret FTP_SERVER belum diisi, upload ke hosting dilewati."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.cfg.outputs.ready == 'true'
+
+      - uses: actions/setup-python@v5
+        if: steps.cfg.outputs.ready == 'true'
+        with:
+          python-version: "3.12"
+
+      - name: Build website
+        if: steps.cfg.outputs.ready == 'true'
+        run: |
+          pip install -r requirements.txt
+          python build.py
+
+      - name: Upload ke hosting
+        if: steps.cfg.outputs.ready == 'true'
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ${{ vars.FTP_PROTOCOL || 'ftps' }}
+          port: ${{ vars.FTP_PORT || 21 }}
+          local-dir: ./public/
+          server-dir: ${{ vars.FTP_SERVER_DIR || './' }}
+          exclude: |
+            **/.git*
+            **/.git*/**
