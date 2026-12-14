@@ -35,7 +35,7 @@ items:
   tampil_di:
   - meeting-room
 - q: Apakah tersedia faktur/invoice resmi?
-  a: Ya. Setiap pembayaran mendapat invoice atas nama [NAMA PT]. Faktur pajak tersedia untuk pelanggan PKP sesuai ketentuan perpajakan.
+  a: Ya. Setiap pembayaran mendapat invoice atas nama {{nama_pt}}. Faktur pajak tersedia untuk pelanggan PKP sesuai ketentuan perpajakan.
   tampil_di: []
 - q: Bagaimana jika saya ingin memperpanjang atau upgrade paket?
   a: Anda dapat memperpanjang atau upgrade kapan saja. Untuk upgrade, Anda cukup membayar selisih harga secara proporsional sisa masa layanan.

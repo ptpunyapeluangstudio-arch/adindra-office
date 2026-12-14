@@ -75,8 +75,11 @@ FAQ = load("faq.yml").get("items", [])
 MEETING = load("meeting-room.yml")
 
 
+PRICE_EMPTY = C.get("price_empty_label") or "[IDR CALL]"
+
+
 def rp(v):
-    return "[HARGA]" if v in (None, "") else "Rp" + f"{int(v):,.0f}".replace(",", ".")
+    return PRICE_EMPTY if v in (None, "") else "Rp" + f"{int(v):,.0f}".replace(",", ".")
 
 
 def item(pid):
@@ -250,7 +253,7 @@ def faq(items):
     out = []
     for f in items:
         q, a = (f["q"], f["a"]) if isinstance(f, dict) else f
-        out.append(f"<details><summary>{q}</summary><div>{mdh(str(a), inline=True)}</div></details>")
+        out.append(f"<details><summary>{q}</summary><div>{mdh(fill_tokens(str(a)), inline=True)}</div></details>")
     return '<div class="faq">' + "".join(out) + "</div>"
 
 
@@ -762,7 +765,7 @@ def build_misc():
     cat = [{k: p.get(k) for k in keys} for p in CATALOG]
     (OUT / "assets/js/catalog.js").write_text(
         "/* Dibuat otomatis oleh build.py dari content/pengaturan/layanan.yml */\n"
-        f"window.ADINDRA = {json.dumps({'wa': C['wa'], 'email': C['email'], 'catalog': cat}, ensure_ascii=False, indent=1)};\n",
+        f"window.ADINDRA = {json.dumps({'wa': C['wa'], 'email': C['email'], 'empty_label': PRICE_EMPTY, 'catalog': cat}, ensure_ascii=False, indent=1)};\n",
         encoding="utf-8")
     body = page_hero("Halaman tidak ditemukan", "Maaf, halaman yang Anda cari tidak tersedia.", "404") + \
         '<section class="section"><div class="container center"><a class="btn btn-primary" href="index.html">Kembali ke Beranda</a></div></section>'

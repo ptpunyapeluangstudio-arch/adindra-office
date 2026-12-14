@@ -4,7 +4,7 @@
   var $ = function (id) { return document.getElementById(id); };
   var sel = $('produk'), qty = $('qty'), tgl = $('tanggal'), form = $('order-form');
 
-  function rp(v) { return v == null ? '[HARGA]' : 'Rp' + v.toLocaleString('id-ID'); }
+  function rp(v) { return v == null ? (cfg.empty_label || '[IDR CALL]') : 'Rp' + v.toLocaleString('id-ID'); }
   function cur() { return cat.find(function (p) { return p.id === sel.value; }); }
 
   // pilih produk dari ?produk=
@@ -25,7 +25,7 @@
     $('s-name').textContent = p.name;
     $('s-price').textContent = rp(p.price) + ' / ' + p.unit;
     $('s-qty').textContent = qty.value + ' ' + p.unit;
-    $('s-total').textContent = p.price == null ? '[HARGA]' : rp(p.price * +qty.value);
+    $('s-total').textContent = p.price == null ? rp(null) : rp(p.price * +qty.value);
   }
   sel.addEventListener('change', update); qty.addEventListener('input', update); update();
 
@@ -44,7 +44,7 @@
       'Layanan: ' + p.name,
       'Jumlah: ' + qty.value + ' ' + p.unit,
       'Tanggal: ' + d.get('tanggal') + (!$('jam-wrap').classList.contains('hidden') ? ' pukul ' + d.get('jam') : ''),
-      'Total: ' + (p.price == null ? '-' : rp(p.price * +qty.value)), '',
+      'Total: ' + (p.price == null ? rp(null) : rp(p.price * +qty.value)), '',
       'Nama: ' + d.get('nama'),
       'Perusahaan: ' + (d.get('perusahaan') || '-'),
       'Email: ' + d.get('email'),

@@ -45,12 +45,9 @@ Kontak) masih ditulis di `build.py`. Perubahan di bagian itu dikerjakan develope
 
 | Placeholder | Isi dengan |
 |---|---|
-| `[NAMA PT]` | Nama badan usaha sesuai akta/NIB (mis. PT ...). **Harus sama** dengan nama di akun payment gateway & rekening bank |
-| `[NIB]` | Nomor Induk Berusaha |
-| `[NPWP PERUSAHAAN]` | NPWP badan usaha |
 | `[LANTAI & NOMOR UNIT]` | Lantai/unit di Ciputra World 2 |
 | `[JAM OPERASIONAL, mis. ...]` | Jam buka, mis. `Senin–Jumat, 08.00–17.00 WIB` |
-| `[HARGA]` | Harga meeting room, coworking, konsultasi (dashboard → Layanan & Harga) |
+| `[IDR CALL]` | Tampil untuk layanan yang belum ada harganya (meeting room, coworking, konsultasi). Isi harga di dashboard → Layanan & Harga |
 | `[KETERANGAN PAJAK: ...]` | mis. `Harga belum termasuk PPN 11%` |
 | `[KAPASITAS, mis. 4–8 orang]` | Kapasitas meeting room (meeting-room.html) |
 
@@ -102,7 +99,7 @@ diperlukan backend kecil (mis. PHP di hosting yang sama) yang memanggil API paym
       konsultasi). Cek di OSS
 - [ ] Bukti hak menyewakan ruang di gedung (perjanjian sewa/kerja sama dengan pengelola)
 - [ ] Website online dengan HTTPS dan domain sendiri, website lama WordPress sudah diganti
-- [ ] Semua harga terisi (tidak ada `[HARGA]`)
+- [ ] Semua harga terisi (tidak ada `[IDR CALL]`)
 - [ ] Halaman S&K, Privasi, dan Refund dapat diakses dari footer
 - [ ] Email domain (admin@adindraoffice.id) aktif dan bisa menerima email
 - [ ] Tambahkan link sosial media resmi jika ada (sengaja dihapus karena di website lama
