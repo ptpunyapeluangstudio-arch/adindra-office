@@ -1,0 +1,3 @@
+User-agent: *
+Disallow: /terima-kasih.html
+Sitemap: https://adindraoffice.id/sitemap.xml

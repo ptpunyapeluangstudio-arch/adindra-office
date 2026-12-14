@@ -1,0 +1,46 @@
+# Konfigurasi Netlify: folder public/ langsung dipublikasikan (tanpa build).
+[build]
+  publish = "public"
+  command = ""
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "SAMEORIGIN"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
+
+# Redirect URL lama WordPress ke halaman baru
+[[redirects]]
+  from = "/layanan/virtual-office/*"
+  to = "/virtual-office.html"
+  status = 301
+[[redirects]]
+  from = "/layanan/coworking-space/*"
+  to = "/coworking-space.html"
+  status = 301
+[[redirects]]
+  from = "/layanan/meeting-room/*"
+  to = "/meeting-room.html"
+  status = 301
+[[redirects]]
+  from = "/layanan/business-financial/*"
+  to = "/konsultasi-bisnis.html"
+  status = 301
+[[redirects]]
+  from = "/layanan/*"
+  to = "/harga.html"
+  status = 301
+[[redirects]]
+  from = "/tentang-kami/*"
+  to = "/tentang-kami.html"
+  status = 301
+[[redirects]]
+  from = "/kontak-kami/*"
+  to = "/kontak.html"
+  status = 301
