@@ -768,6 +768,24 @@ def build_misc():
     redirects = ["/berita-artikel/*  /artikel.html  301"]
     redirects += [f'/{a["slug"]}/*  /artikel-{a["slug"]}.html  301' for a in ARTICLES]
     (OUT / "_redirects").write_text("\n".join(redirects) + "\n")
+    # .htaccess untuk hosting Apache/cPanel (Netlify memakai _redirects & netlify.toml)
+    old_pages = [("layanan/virtual-office", "virtual-office.html"), ("layanan/coworking-space", "coworking-space.html"),
+                 ("layanan/meeting-room", "meeting-room.html"), ("layanan/business-financial", "konsultasi-bisnis.html"),
+                 ("layanan", "harga.html"), ("tentang-kami", "tentang-kami.html"), ("kontak-kami", "kontak.html"),
+                 ("berita-artikel", "artikel.html")] + [(a["slug"], f'artikel-{a["slug"]}.html') for a in ARTICLES]
+    ht = ["# Dibuat otomatis oleh build.py", "Options -Indexes", "DirectoryIndex index.html", "ErrorDocument 404 /404.html",
+          "", "<IfModule mod_rewrite.c>", "RewriteEngine On",
+          "# Paksa HTTPS", "RewriteCond %{HTTPS} !=on", "RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]",
+          "# Redirect www ke tanpa www", "RewriteCond %{HTTP_HOST} ^www\\.(.+)$ [NC]", "RewriteRule ^ https://%1%{REQUEST_URI} [L,R=301]",
+          "# URL lama WordPress"]
+    ht += [f"RewriteRule ^{re.escape(o)}/?$ /{n} [L,R=301]" for o, n in old_pages]
+    ht += ["RewriteRule ^wp-admin(/.*)?$ /admin/ [L,R=302]", "</IfModule>", "",
+           "<IfModule mod_expires.c>", "ExpiresActive On", 'ExpiresByType image/jpeg "access plus 7 days"',
+           'ExpiresByType image/png "access plus 7 days"', 'ExpiresByType text/css "access plus 7 days"',
+           'ExpiresByType application/javascript "access plus 7 days"', "</IfModule>", "",
+           "<IfModule mod_headers.c>", 'Header set X-Content-Type-Options "nosniff"',
+           'Header set X-Frame-Options "SAMEORIGIN"', 'Header set Referrer-Policy "strict-origin-when-cross-origin"', "</IfModule>"]
+    (OUT / ".htaccess").write_text("\n".join(ht) + "\n")
     keys = ("id", "group", "name", "price", "unit", "qty_label", "max", "pay_link")
     cat = [{k: p.get(k) for k in keys} for p in CATALOG]
     (OUT / "assets/js/catalog.js").write_text(
