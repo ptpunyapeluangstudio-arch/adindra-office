@@ -774,6 +774,8 @@ def build_misc():
                  ("layanan", "harga.html"), ("tentang-kami", "tentang-kami.html"), ("kontak-kami", "kontak.html"),
                  ("berita-artikel", "artikel.html")] + [(a["slug"], f'artikel-{a["slug"]}.html') for a in ARTICLES]
     ht = ["# Dibuat otomatis oleh build.py", "Options -Indexes", "DirectoryIndex index.html", "ErrorDocument 404 /404.html",
+          "", "# File catatan upload otomatis (GitHub Actions) tidak untuk publik",
+          '<Files ".ftp-deploy-sync-state.json">', "Require all denied", "</Files>",
           "", "<IfModule mod_rewrite.c>", "RewriteEngine On",
           "# Paksa HTTPS", "RewriteCond %{HTTPS} !=on", "RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]",
           "# Redirect www ke tanpa www", "RewriteCond %{HTTP_HOST} ^www\\.(.+)$ [NC]", "RewriteRule ^ https://%1%{REQUEST_URI} [L,R=301]",
