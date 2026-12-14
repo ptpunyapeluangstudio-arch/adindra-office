@@ -1,0 +1,66 @@
+plans:
+- id: vo-bronze
+  title: Bronze
+  subtitle: Untuk usaha baru yang butuh alamat bisnis resmi.
+  featured: false
+- id: vo-silver
+  title: Silver
+  subtitle: Ditambah konsultasi & training perpajakan.
+  featured: true
+- id: vo-gold
+  title: Gold
+  subtitle: Paket lengkap dengan laporan keuangan & meeting room.
+  featured: false
+features:
+- name: Alamat bisnis di Ciputra World 2 Jakarta
+  bronze: ✓
+  silver: ✓
+  gold: ✓
+- name: Surat keterangan domisili gedung
+  bronze: ✓
+  silver: ✓
+  gold: ✓
+- name: Layanan resepsionis
+  bronze: ✓
+  silver: ✓
+  gold: ✓
+- name: Penerimaan surat & paket
+  bronze: ✓
+  silver: ✓
+  gold: ✓
+- name: Private hour (ruang kerja privat)
+  bronze: 96 jam/tahun
+  silver: 192 jam/tahun
+  gold: 240 jam/tahun
+- name: Meeting room
+  bronze: –
+  silver: –
+  gold: 96 jam/tahun
+- name: High-speed internet saat di lokasi
+  bronze: ✓
+  silver: ✓
+  gold: ✓
+- name: Complimentary drink & amenities
+  bronze: ✓
+  silver: ✓
+  gold: ✓
+- name: Konsultasi keuangan & akuntansi
+  bronze: ✓
+  silver: ✓
+  gold: ✓
+- name: Konsultasi perpajakan
+  bronze: –
+  silver: ✓
+  gold: ✓
+- name: Training akuntansi & perpajakan
+  bronze: –
+  silver: ✓
+  gold: ✓
+- name: Penyusunan laporan keuangan 12 bulan
+  bronze: –
+  silver: –
+  gold: ✓
+- name: Coaching bisnis
+  bronze: –
+  silver: –
+  gold: ✓

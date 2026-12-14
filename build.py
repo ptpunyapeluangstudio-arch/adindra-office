@@ -2,97 +2,108 @@
 """
 Generator website statis Adindra Office.
 
-Cara pakai:
-  1. Ubah data di bagian COMPANY dan CATALOG di bawah ini.
-  2. Jalankan:  python3 build.py
-  3. Semua halaman HTML di folder public/ akan dibuat ulang.
+Konten diambil dari folder content/ (bisa diedit lewat dashboard admin /admin
+atau langsung di GitHub):
+  content/pengaturan/perusahaan.yml   data perusahaan & legalitas
+  content/pengaturan/layanan.yml      daftar layanan, harga, tautan pembayaran
+  content/pengaturan/virtual-office.yml  paket & tabel fasilitas virtual office
+  content/pengaturan/beranda.yml      teks & foto beranda, galeri
+  content/pengaturan/faq.yml          FAQ
+  content/pengaturan/meeting-room.yml spesifikasi meeting room
+  content/legal/*.md                  S&K, Privasi, Refund
+  content/artikel/*.md                artikel blog
 
-Tanpa Python pun bisa: buka file .html di folder public/ lalu cari-dan-ganti
-teks placeholder (mis. "[NAMA PT]") langsung di editor teks.
+Jalankan:  python3 build.py   -> hasil di folder public/ (Netlify menjalankannya otomatis)
 """
 import json
+import re
+import shutil
+from datetime import date
 from pathlib import Path
 
-OUT = Path(__file__).parent / "public"
-UPDATED = "14 Desember 2026"
+import markdown as md_lib
+import yaml
 
-# ---------------------------------------------------------------------------
-# 1. DATA PERUSAHAAN  (ganti semua teks dalam [KURUNG SIKU])
-# ---------------------------------------------------------------------------
-COMPANY = {
-    "brand": "Adindra Office",
-    "legal": "[NAMA PT]",                     # mis. PT Adindra Nusantara Indonesia
-    "nib": "[NIB]",
-    "npwp": "[NPWP PERUSAHAAN]",
-    "building": "Ciputra World 2 Jakarta",
-    "unit": "[LANTAI & NOMOR UNIT]",
-    "street": "Jl. Prof. DR. Satrio Kav. 11",
-    "area": "Karet Semanggi, Setiabudi, Jakarta Selatan, DKI Jakarta 12930",
-    "phone": "+62 821-5451-2266",
-    "wa": "6282154512266",
-    "email": "admin@adindraoffice.id",
-    "hours": "[JAM OPERASIONAL, mis. Senin–Jumat 08.00–17.00 WIB]",
-    "maps": "https://maps.app.goo.gl/g7UcF1B32wgZwtFC6",
-    "domain": "https://adindraoffice.id",
-}
+ROOT = Path(__file__).parent
+OUT = ROOT / "public"
+CONTENT = ROOT / "content"
+BULAN = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus",
+         "September", "Oktober", "November", "Desember"]
+
+
+def load(name):
+    return yaml.safe_load((CONTENT / "pengaturan" / name).read_text(encoding="utf-8")) or {}
+
+
+def read_md(path):
+    text = path.read_text(encoding="utf-8")
+    fm, body = {}, text
+    if text.startswith("---"):
+        _, fm_text, body = text.split("---", 2)
+        fm = yaml.safe_load(fm_text) or {}
+    return fm, body.strip()
+
+
+def tgl(v):
+    if not v:
+        return ""
+    if isinstance(v, str):
+        v = date.fromisoformat(v[:10])
+    return f"{v.day} {BULAN[v.month - 1]} {v.year}"
+
+
+def mdh(text, inline=False):
+    h = md_lib.markdown(text or "", extensions=["tables", "sane_lists"])
+    if inline and h.startswith("<p>") and h.endswith("</p>") and h.count("<p>") == 1:
+        h = h[3:-4]
+    return h
+
+
+def src(path):
+    """Path gambar dari CMS ('/assets/..') dijadikan relatif agar jalan juga saat dibuka lokal."""
+    return (path or "").lstrip("/")
+
+
+COMPANY = load("perusahaan.yml")
 C = COMPANY
-ADDRESS = f'{C["building"]}, {C["unit"]}, {C["street"]}, {C["area"]}'
-
-# ---------------------------------------------------------------------------
-# 2. KATALOG LAYANAN & HARGA
-#    price = angka rupiah (tanpa titik). None = belum ada harga -> tampil [HARGA]
-#    pay_link = tautan pembayaran (Payment Link / Invoice) dari payment gateway.
-#               Kosongkan "" bila belum ada: pesanan dikirim via WhatsApp/email.
-# ---------------------------------------------------------------------------
-CATALOG = [
-    {"id": "vo-bronze", "group": "Virtual Office", "name": "Virtual Office – Paket Bronze",
-     "price": 2000000, "unit": "tahun", "qty_label": "Durasi (tahun)", "max": 3, "pay_link": ""},
-    {"id": "vo-silver", "group": "Virtual Office", "name": "Virtual Office – Paket Silver",
-     "price": 3000000, "unit": "tahun", "qty_label": "Durasi (tahun)", "max": 3, "pay_link": ""},
-    {"id": "vo-gold", "group": "Virtual Office", "name": "Virtual Office – Paket Gold",
-     "price": 5000000, "unit": "tahun", "qty_label": "Durasi (tahun)", "max": 3, "pay_link": ""},
-    {"id": "mr-small", "group": "Meeting Room", "name": "Meeting Room – kapasitas [X] orang",
-     "price": None, "unit": "jam", "qty_label": "Durasi (jam)", "max": 10, "pay_link": "", "min": 1},
-    {"id": "mr-halfday", "group": "Meeting Room", "name": "Meeting Room – Paket Setengah Hari (4 jam)",
-     "price": None, "unit": "sesi", "qty_label": "Jumlah sesi", "max": 5, "pay_link": ""},
-    {"id": "cw-day", "group": "Coworking Space", "name": "Coworking – Day Pass",
-     "price": None, "unit": "hari", "qty_label": "Jumlah hari", "max": 30, "pay_link": ""},
-    {"id": "cw-month", "group": "Coworking Space", "name": "Coworking – Membership Bulanan",
-     "price": None, "unit": "bulan", "qty_label": "Durasi (bulan)", "max": 12, "pay_link": ""},
-    {"id": "bf-consult", "group": "Konsultasi Akuntansi & Pajak", "name": "Sesi Konsultasi Akuntansi / Perpajakan (60 menit)",
-     "price": None, "unit": "sesi", "qty_label": "Jumlah sesi", "max": 10, "pay_link": ""},
-]
-TAX_NOTE = "[KETERANGAN PAJAK: harga sudah/belum termasuk PPN 11%]"
-
-VO_FEATURES = [
-    # (fitur, bronze, silver, gold)
-    ("Alamat bisnis di Ciputra World 2 Jakarta", "✓", "✓", "✓"),
-    ("Surat keterangan domisili gedung", "✓", "✓", "✓"),
-    ("Layanan resepsionis", "✓", "✓", "✓"),
-    ("Penerimaan surat & paket", "✓", "✓", "✓"),
-    ("Private hour (ruang kerja privat)", "96 jam/tahun", "192 jam/tahun", "240 jam/tahun"),
-    ("Meeting room", "–", "–", "96 jam/tahun"),
-    ("High-speed internet saat di lokasi", "✓", "✓", "✓"),
-    ("Complimentary drink & amenities", "✓", "✓", "✓"),
-    ("Konsultasi keuangan & akuntansi", "✓", "✓", "✓"),
-    ("Konsultasi perpajakan", "–", "✓", "✓"),
-    ("Training akuntansi & perpajakan", "–", "✓", "✓"),
-    ("Penyusunan laporan keuangan 12 bulan", "–", "–", "✓"),
-    ("Coaching bisnis", "–", "–", "✓"),
-]
+TAX_NOTE = C.get("tax_note", "")
+ADDRESS = f'{C["building"]}, {C["unit"]}, {C["street"]}, {C["area"]} {C.get("postal", "")}'.strip()
+CATALOG = load("layanan.yml").get("items", [])
+VO = load("virtual-office.yml")
+HOME = load("beranda.yml")
+FAQ = load("faq.yml").get("items", [])
+MEETING = load("meeting-room.yml")
 
 
 def rp(v):
-    return "[HARGA]" if v is None else "Rp" + f"{v:,.0f}".replace(",", ".")
+    return "[HARGA]" if v in (None, "") else "Rp" + f"{int(v):,.0f}".replace(",", ".")
 
 
 def item(pid):
-    return next(p for p in CATALOG if p["id"] == pid)
+    for p in CATALOG:
+        if p["id"] == pid:
+            return p
+    return {"id": pid, "name": pid, "price": None, "unit": "-"}
 
 
-def price_of(pid):
-    p = item(pid)
-    return f'{rp(p["price"])} <span class="muted small">/ {p["unit"]}</span>'
+def faq_for(tag):
+    return [f for f in FAQ if tag in (f.get("tampil_di") or [])]
+
+
+def load_articles():
+    arts = []
+    for f in sorted((CONTENT / "artikel").glob("*.md")):
+        fm, body = read_md(f)
+        if fm.get("draft"):
+            continue
+        fm["slug"] = f.stem
+        fm["body"] = body
+        fm["date"] = str(fm.get("date") or "")[:10]
+        arts.append(fm)
+    return sorted(arts, key=lambda a: a["date"], reverse=True)
+
+
+ARTICLES = load_articles()
 
 
 WA_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.7a2.7 2.7 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .2-1.3c-.1-.1-.3-.2-.5-.3Z"/></svg>'
@@ -107,6 +118,7 @@ NAV = [
     ]),
     ("harga.html", "Harga"),
     ("tentang-kami.html", "Tentang Kami"),
+    ("artikel.html", "Artikel"),
     ("faq.html", "FAQ"),
     ("kontak.html", "Kontak"),
 ]
@@ -157,6 +169,7 @@ def footer():
     </ul></div>
     <div><h4>Informasi</h4><ul>
       <li><a href="tentang-kami.html">Tentang Kami</a></li>
+      <li><a href="artikel.html">Artikel</a></li>
       <li><a href="faq.html">FAQ</a></li>
       <li><a href="kontak.html">Kontak</a></li>
       <li><a href="syarat-ketentuan.html">Syarat &amp; Ketentuan</a></li>
@@ -184,8 +197,8 @@ def page(fname, title, desc, body, active=None, scripts=""):
         "legalName": C["legal"], "url": C["domain"], "telephone": C["phone"], "email": C["email"],
         "image": C["domain"] + "/assets/img/ruang-kantor-view.jpg",
         "address": {"@type": "PostalAddress", "streetAddress": f'{C["building"]}, {C["street"]}',
-                    "addressLocality": "Jakarta Selatan", "addressRegion": "DKI Jakarta",
-                    "postalCode": "12930", "addressCountry": "ID"},
+                    "addressLocality": C.get("city", "Jakarta Selatan"), "addressRegion": "DKI Jakarta",
+                    "postalCode": str(C.get("postal", "")), "addressCountry": "ID"},
     }
     html = f'''<!DOCTYPE html>
 <html lang="id">
@@ -234,8 +247,11 @@ def cta(title="Siap memulai?", text="Pilih paket, isi data, dan bayar online. Ti
 
 
 def faq(items):
-    return '<div class="faq">' + "".join(
-        f"<details><summary>{q}</summary><div>{a}</div></details>" for q, a in items) + "</div>"
+    out = []
+    for f in items:
+        q, a = (f["q"], f["a"]) if isinstance(f, dict) else f
+        out.append(f"<details><summary>{q}</summary><div>{mdh(str(a), inline=True)}</div></details>")
+    return '<div class="faq">' + "".join(out) + "</div>"
 
 
 def checklist(items):
@@ -248,24 +264,28 @@ def checklist(items):
     return '<ul class="checklist">' + "".join(out) + "</ul>"
 
 
+def _vo_cell(v):
+    return str(v if v is not None else "").strip()
+
+
 def vo_plans():
-    plans = [("vo-bronze", "Bronze", "Untuk usaha baru yang butuh alamat bisnis resmi.", False, 1),
-             ("vo-silver", "Silver", "Ditambah konsultasi & training perpajakan.", True, 2),
-             ("vo-gold", "Gold", "Paket lengkap dengan laporan keuangan & meeting room.", False, 3)]
+    cols = ["bronze", "silver", "gold"]
     out = []
-    for pid, name, sub, feat, col in plans:
+    for i, plan in enumerate(VO.get("plans", [])):
+        col = cols[i] if i < len(cols) else cols[-1]
+        name, pid, feat = plan["title"], plan["id"], plan.get("featured")
         feats = []
-        for row in VO_FEATURES:
-            v = row[col]
-            if v == "–":
-                feats.append("-" + row[0])
+        for row in VO.get("features", []):
+            v = _vo_cell(row.get(col))
+            if v in ("–", "-", ""):
+                feats.append("-" + row["name"])
             elif v == "✓":
-                feats.append(row[0])
+                feats.append(row["name"])
             else:
-                feats.append(f"{row[0]}: <b>{v}</b>")
+                feats.append(f'{row["name"]}: <b>{v}</b>')
         p = item(pid)
         out.append(f'''<div class="plan{' featured' if feat else ''}">{'<span class="tag">PALING DIMINATI</span>' if feat else ''}
-  <h3>Paket {name}</h3><p class="muted small" style="margin:0">{sub}</p>
+  <h3>Paket {name}</h3><p class="muted small" style="margin:0">{plan.get("subtitle", "")}</p>
   <p class="price">{rp(p["price"])}</p><p class="per">per {p["unit"]} · {TAX_NOTE}</p>
   {checklist(feats)}
   <a class="btn {'btn-primary' if feat else 'btn-navy'} btn-block" href="pesan.html?produk={pid}">Pilih Paket {name}</a>
@@ -274,9 +294,13 @@ def vo_plans():
 
 
 def vo_table():
-    rows = "".join(f"<tr><td>{f}</td><td>{b}</td><td>{s}</td><td>{g}</td></tr>" for f, b, s, g in VO_FEATURES)
+    plans = VO.get("plans", [])[:3]
+    cols = ["bronze", "silver", "gold"][:len(plans)]
+    head = "".join(f'<th>{p["title"]}<br>{rp(item(p["id"])["price"])}/{item(p["id"])["unit"]}</th>' for p in plans)
+    rows = "".join("<tr><td>" + r["name"] + "</td>" + "".join(f"<td>{_vo_cell(r.get(c)) or '–'}</td>" for c in cols) + "</tr>"
+                   for r in VO.get("features", []))
     return f'''<div class="table-wrap"><table class="price-table">
-<thead><tr><th>Fasilitas</th><th>Bronze<br>{rp(item("vo-bronze")["price"])}/thn</th><th>Silver<br>{rp(item("vo-silver")["price"])}/thn</th><th>Gold<br>{rp(item("vo-gold")["price"])}/thn</th></tr></thead>
+<thead><tr><th>Fasilitas</th>{head}</tr></thead>
 <tbody>{rows}</tbody></table></div>'''
 
 
@@ -292,20 +316,11 @@ def price_rows(group):
 
 def gallery(imgs):
     return '<div class="gallery">' + "".join(
-        f'<figure><img src="assets/img/{f}" alt="{c}" loading="lazy" width="600" height="600"><figcaption>{c}</figcaption></figure>'
-        for f, c in imgs) + "</div>"
+        f'<figure><img src="{src(g["image"])}" alt="{g.get("caption", "")}" loading="lazy" width="600" height="600"><figcaption>{g.get("caption", "")}</figcaption></figure>'
+        for g in imgs) + "</div>"
 
 
-GALLERY_MAIN = [
-    ("papan-ciputra-world-2.jpg", "Kawasan Ciputra World 2 Jakarta"),
-    ("lobi-akses.jpg", "Lobi & akses gedung"),
-    ("pintu-adindra-office.jpg", "Pintu masuk Adindra Office"),
-    ("ruang-kerja-jendela.jpg", "Ruang kerja dengan pemandangan kota"),
-    ("ruang-kerja-privat.jpg", "Ruang kerja privat"),
-    ("area-kerja-bersama.jpg", "Area kerja bersama"),
-    ("logo-dinding.jpg", "Area resepsionis"),
-    ("gedung-ciputra-world-2.jpg", "Gedung perkantoran"),
-]
+GALLERY_MAIN = HOME.get("gallery", [])
 
 MERCHANT_BLOCK = f'''<div class="merchant"><dl>
   <dt>Nama usaha</dt><dd>{C["brand"]}</dd>
@@ -323,19 +338,20 @@ MERCHANT_BLOCK = f'''<div class="merchant"><dl>
 # 3. HALAMAN
 # ---------------------------------------------------------------------------
 def build_index():
+    H = HOME
     services = [
         ("virtual-office.html", "ruang-kerja-jendela.jpg", "Virtual Office",
          "Alamat bisnis resmi di Ciputra World 2 lengkap dengan surat domisili gedung, resepsionis, dan penerimaan surat.",
-         "Mulai " + rp(item("vo-bronze")["price"]) + " / tahun"),
+         "Mulai " + rp(item("vo-bronze")["price"]) + " / " + item("vo-bronze")["unit"]),
         ("coworking-space.html", "area-kerja-bersama.jpg", "Coworking Space",
          "Meja kerja siap pakai dengan internet cepat. Tersedia day pass dan membership bulanan.",
-         "Mulai " + rp(item("cw-day")["price"]) + " / hari"),
+         "Mulai " + rp(item("cw-day")["price"]) + " / " + item("cw-day")["unit"]),
         ("meeting-room.html", "ruang-kerja-privat.jpg", "Meeting Room",
          "Ruang rapat privat untuk meeting klien, interview, presentasi, dan training. Sewa per jam.",
-         "Mulai " + rp(item("mr-small")["price"]) + " / jam"),
+         "Mulai " + rp(item("mr-small")["price"]) + " / " + item("mr-small")["unit"]),
         ("konsultasi-bisnis.html", "adindra-co.jpg", "Konsultasi Akuntansi & Pajak",
          "Konsultasi pembukuan, laporan keuangan, dan kepatuhan pajak untuk UMKM dan perusahaan.",
-         "Mulai " + rp(item("bf-consult")["price"]) + " / sesi"),
+         "Mulai " + rp(item("bf-consult")["price"]) + " / " + item("bf-consult")["unit"]),
     ]
     cards = "".join(f'''<article class="card service"><img src="assets/img/{img}" alt="{t}" loading="lazy" width="900" height="560">
   <div class="body"><h3>{t}</h3><p class="muted">{d}</p><p class="price-from">{pr}</p>
@@ -343,14 +359,14 @@ def build_index():
     body = f'''
 <section class="hero"><div class="container hero-grid">
   <div>
-    <span class="eyebrow">Virtual Office · Coworking · Meeting Room</span>
-    <h1>Kantor profesional di <span class="hl">Ciputra World 2 Jakarta</span>, tanpa biaya sewa kantor penuh.</h1>
-    <p class="lead">Dapatkan alamat bisnis resmi, ruang kerja siap pakai, dan ruang meeting di kawasan Kuningan – Jakarta Selatan. Harga transparan, pesan dan bayar online.</p>
+    <span class="eyebrow">{H["hero_eyebrow"]}</span>
+    <h1>{H["hero_title"]} <span class="hl">{H["hero_highlight"]}</span>{H["hero_title_after"]}</h1>
+    <p class="lead">{H["hero_lead"]}</p>
     <div class="btn-row"><a class="btn btn-primary" href="harga.html">Lihat Paket &amp; Harga</a><a class="btn btn-outline" href="pesan.html?produk=mr-small">Booking Meeting Room</a></div>
-    <div class="trust"><span>Surat domisili gedung</span><span>Pembayaran online aman</span><span>Kebijakan refund jelas</span></div>
+    <div class="trust">{"".join(f"<span>{t}</span>" for t in H.get("trust", []))}</div>
   </div>
   <div class="hero-media">
-    <img src="assets/img/ruang-kantor-view.jpg" alt="Ruang kerja Adindra Office dengan pemandangan kota Jakarta" width="1600" height="1014" fetchpriority="high">
+    <img src="{src(H["hero_image"])}" alt="Ruang kerja {C["brand"]}" width="1600" height="1014" fetchpriority="high">
     <div class="hero-badge"><span class="icon" style="margin:0">📍</span><div><b>{C["building"]}</b><span class="small muted">{C["street"]}, Kuningan</span></div></div>
   </div>
 </div></section>
@@ -364,12 +380,12 @@ def build_index():
 <section class="section alt"><div class="container split">
   <div>
     <span class="eyebrow">Mengapa Adindra Office</span>
-    <h2>Alamat bergengsi, fasilitas lengkap, biaya efisien</h2>
-    <p class="muted">Kami berlokasi di {C["building"]}, kompleks perkantoran dan komersial di koridor Jl. Prof. DR. Satrio, Kuningan, dekat kawasan Sudirman dan Rasuna Said.</p>
-    {checklist(["Alamat bisnis resmi untuk legalitas &amp; korespondensi", "Ruang kerja fully furnished, langsung pakai", "Resepsionis profesional untuk tamu, surat, dan paket", "Internet cepat dan minuman gratis selama di lokasi", "Paket fleksibel: per jam, harian, bulanan, tahunan"])}
+    <h2>{H["why_title"]}</h2>
+    <p class="muted">{H["why_text"]}</p>
+    {checklist(H.get("why_points", []))}
     <a class="btn btn-navy" href="tentang-kami.html">Tentang Kami</a>
   </div>
-  <img src="assets/img/lobi-gedung.jpg" alt="Lobi gedung Ciputra World 2" loading="lazy" width="1400" height="888">
+  <img src="{src(H["why_image"])}" alt="{H["why_title"]}" loading="lazy" width="1400" height="888">
 </div></section>
 
 <section class="section"><div class="container">
@@ -393,29 +409,16 @@ def build_index():
   <div style="margin-top:36px">{gallery(GALLERY_MAIN)}</div>
 </div></section>
 
+{latest_articles()}
 <section class="section alt"><div class="container" style="max-width:860px">
   <div class="center"><span class="eyebrow">FAQ</span><h2>Pertanyaan yang sering diajukan</h2></div>
-  <div style="margin-top:32px">{faq(FAQ_GENERAL[:5])}</div>
+  <div style="margin-top:32px">{faq(faq_for("beranda"))}</div>
   <p class="center"><a href="faq.html">Lihat semua FAQ →</a></p>
 </div></section>
 {cta()}'''
     page("index.html", "Adindra Office – Virtual Office, Coworking & Meeting Room di Ciputra World 2 Jakarta",
          "Virtual office, coworking space, dan meeting room di Ciputra World 2, Kuningan, Jakarta Selatan. Harga transparan, pesan dan bayar online.",
          body)
-
-
-FAQ_GENERAL = [
-    ("Apa itu virtual office?", "Virtual office adalah layanan alamat bisnis resmi beserta fasilitas penunjang kantor (resepsionis, penerimaan surat, ruang kerja/meeting sesuai kuota) tanpa harus menyewa ruang kantor penuh."),
-    ("Apakah alamat virtual office bisa dipakai untuk NIB dan legalitas usaha?", "Alamat dapat digunakan sebagai domisili usaha sesuai ketentuan gedung dan peraturan yang berlaku di wilayah DKI Jakarta. Kami menerbitkan surat keterangan domisili gedung setelah dokumen Anda diverifikasi. Kesesuaian zonasi dan KBLI usaha Anda tetap menjadi tanggung jawab pemohon; tim kami siap membantu mengecek sebelum Anda membayar."),
-    ("Dokumen apa yang diperlukan untuk virtual office?", "KTP penanggung jawab, NPWP, dan akta pendirian/SK Kemenkumham (untuk badan usaha). Untuk usaha perorangan cukup KTP dan NPWP."),
-    ("Bagaimana cara membayar?", "Setelah mengisi formulir pemesanan, Anda dapat membayar melalui Virtual Account bank, QRIS, e-wallet, atau kartu kredit/debit melalui mitra payment gateway berizin Bank Indonesia. Transfer bank manual juga tersedia."),
-    ("Apakah bisa refund jika batal?", 'Bisa, sesuai <a href="kebijakan-refund.html">Kebijakan Pembatalan &amp; Refund</a>. Contohnya, pembatalan meeting room paling lambat 24 jam sebelum jadwal mendapat refund penuh.'),
-    ("Berapa lama aktivasi virtual office?", "Maksimal 2 hari kerja setelah pembayaran diterima dan dokumen lengkap."),
-    ("Apakah surat dan paket saya akan diberitahukan?", "Ya. Setiap surat/paket yang diterima akan kami informasikan melalui WhatsApp atau email, dan dapat diambil di resepsionis pada jam operasional."),
-    ("Apakah meeting room bisa disewa oleh non-member?", "Bisa. Meeting room dapat disewa per jam oleh perusahaan maupun perorangan, sesuai ketersediaan jadwal."),
-    ("Apakah tersedia faktur/invoice resmi?", f"Ya. Setiap pembayaran mendapat invoice atas nama {C['legal']}. Faktur pajak tersedia untuk pelanggan PKP sesuai ketentuan perpajakan."),
-    ("Bagaimana jika saya ingin memperpanjang atau upgrade paket?", "Anda dapat memperpanjang atau upgrade kapan saja. Untuk upgrade, Anda cukup membayar selisih harga secara proporsional sisa masa layanan."),
-]
 
 
 def build_vo():
@@ -452,7 +455,7 @@ def build_vo():
 
 <section class="section alt"><div class="container" style="max-width:860px">
   <h2 class="center">FAQ Virtual Office</h2>
-  {faq([FAQ_GENERAL[0], FAQ_GENERAL[1], FAQ_GENERAL[2], FAQ_GENERAL[5], FAQ_GENERAL[6], FAQ_GENERAL[9]])}
+  {faq(faq_for("virtual-office"))}
 </div></section>
 {cta("Mulai gunakan alamat bisnis Anda", "Pilih paket dan bayar online. Aktivasi maksimal 2 hari kerja setelah dokumen lengkap.")}'''
     page("virtual-office.html", "Virtual Office Jakarta Selatan – Ciputra World 2 | Adindra Office",
@@ -480,9 +483,7 @@ def build_cowork():
   </div>
 </div></section>
 <section class="section"><div class="container" style="max-width:860px"><h2 class="center">FAQ Coworking</h2>
-{faq([("Apakah perlu booking dulu?", "Disarankan memesan minimal 1 hari sebelumnya agar meja tersedia. Pemesanan dan pembayaran dapat dilakukan langsung dari halaman Pesan."),
-      ("Bisakah membawa tamu?", "Bisa, tamu dapat menunggu di area lobi. Untuk pertemuan, gunakan meeting room agar lebih privat."),
-      ("Bagaimana jika berhalangan hadir?", 'Day pass dapat dijadwalkan ulang paling lambat H-1. Lihat <a href="kebijakan-refund.html">Kebijakan Refund</a>.')])}
+{faq(faq_for("coworking"))}
 </div></section>
 {cta()}'''
     page("coworking-space.html", "Coworking Space Kuningan Jakarta – Day Pass & Bulanan | Adindra Office",
@@ -497,11 +498,8 @@ def build_meeting():
   <div>
     <span class="eyebrow">Spesifikasi</span><h2>Ruang meeting siap pakai</h2>
     <div class="table-wrap"><table class="price-table"><tbody>
-      <tr><th>Kapasitas</th><td>[KAPASITAS, mis. 4–8 orang]</td></tr>
-      <tr><th>Fasilitas</th><td>Meja rapat, kursi, layar/TV presentasi [konfirmasi], whiteboard, Wi-Fi, AC</td></tr>
-      <tr><th>Termasuk</th><td>Air mineral, kopi/teh, sambutan tamu oleh resepsionis</td></tr>
+      {"".join(f'<tr><th>{r["label"]}</th><td>{r["value"]}</td></tr>' for r in MEETING.get("specs", []))}
       <tr><th>Jam pemakaian</th><td>{C["hours"]}</td></tr>
-      <tr><th>Minimal sewa</th><td>1 jam</td></tr>
     </tbody></table></div>
   </div>
   <img src="assets/img/ruang-kerja-privat.jpg" alt="Ruang meeting Adindra Office" loading="lazy" width="900" height="900">
@@ -512,8 +510,7 @@ def build_meeting():
   <div class="info" style="margin-top:20px">Pembatalan paling lambat 24 jam sebelum jadwal mendapat refund penuh atau dapat dijadwalkan ulang. Detail di <a href="kebijakan-refund.html">Kebijakan Pembatalan &amp; Refund</a>.</div>
 </div></section>
 <section class="section"><div class="container" style="max-width:860px"><h2 class="center">FAQ Meeting Room</h2>
-{faq([FAQ_GENERAL[7], ("Bagaimana cara memastikan jadwal tersedia?", "Pilih tanggal dan jam di formulir pemesanan. Tim kami mengonfirmasi ketersediaan sebelum pembayaran diproses; jika jadwal penuh, Anda dapat memilih jadwal lain atau mendapat refund penuh."),
-      ("Apakah bisa menambah durasi saat sedang meeting?", "Bisa, jika jadwal berikutnya kosong. Tambahan durasi ditagihkan sesuai tarif per jam.")])}
+{faq(faq_for("meeting-room"))}
 </div></section>
 {cta("Booking meeting room sekarang", "Pilih tanggal dan jam, lalu bayar online. Konfirmasi dikirim melalui WhatsApp dan email.")}'''
     page("meeting-room.html", "Sewa Meeting Room per Jam di Kuningan Jakarta | Adindra Office",
@@ -590,7 +587,7 @@ def build_about():
 
 def build_faq():
     body = page_hero("Pertanyaan yang Sering Diajukan", "Belum menemukan jawaban? Hubungi kami melalui WhatsApp atau email.", "FAQ") + f'''
-<section class="section"><div class="container" style="max-width:860px">{faq(FAQ_GENERAL)}</div></section>{cta()}'''
+<section class="section"><div class="container" style="max-width:860px">{faq(FAQ)}</div></section>{cta()}'''
     page("faq.html", "FAQ | Adindra Office", "Jawaban atas pertanyaan umum seputar virtual office, coworking, meeting room, pembayaran, dan refund di Adindra Office.", body)
 
 
@@ -695,164 +692,94 @@ def build_thanks():
     page("terima-kasih.html", "Terima Kasih | Adindra Office", "Konfirmasi pesanan Adindra Office.", body)
 
 
-def legal(fname, title, crumb, desc, content):
-    body = page_hero(title, f"Terakhir diperbarui: {UPDATED}", crumb) + f'''
-<section class="section"><div class="container legal">{content}</div></section>'''
-    page(fname, f"{title} | Adindra Office", desc, body)
+def fill_tokens(text):
+    tokens = {"brand": C["brand"], "nama_pt": C["legal"], "nib": C["nib"], "npwp": C["npwp"],
+              "gedung": C["building"], "alamat": ADDRESS, "email": C["email"], "telepon": C["phone"],
+              "jam": C["hours"], "pajak": TAX_NOTE}
+    for k, v in tokens.items():
+        text = text.replace("{{" + k + "}}", str(v))
+    return text
 
 
 def build_legal():
-    legal("syarat-ketentuan.html", "Syarat & Ketentuan", "Syarat &amp; Ketentuan",
-          "Syarat dan ketentuan penggunaan layanan Adindra Office.", f'''
-<p>Syarat &amp; Ketentuan ini mengatur pemesanan dan penggunaan layanan {C["brand"]} yang dioperasikan oleh <b>{C["legal"]}</b> ("Kami"). Dengan melakukan pemesanan atau pembayaran, Anda ("Pelanggan") menyatakan telah membaca, memahami, dan menyetujui seluruh ketentuan ini.</p>
-<h2>1. Identitas penyedia layanan</h2>{MERCHANT_BLOCK}
-<h2>2. Layanan</h2>
-<ol>
-<li><b>Virtual Office</b>: penggunaan alamat bisnis di {C["building"]}, surat keterangan domisili gedung, layanan resepsionis, penerimaan surat/paket, serta fasilitas lain sesuai paket yang dipilih.</li>
-<li><b>Coworking Space</b>: penggunaan meja kerja bersama (hot desk) pada jam operasional sesuai paket (harian atau bulanan).</li>
-<li><b>Meeting Room</b>: penggunaan ruang rapat privat berdasarkan jadwal dan durasi yang dipesan.</li>
-<li><b>Konsultasi Akuntansi &amp; Perpajakan</b>: jasa konsultasi profesional. Layanan ini bukan produk investasi, pinjaman, atau pengelolaan dana, dan hasil konsultasi bukan jaminan atas keputusan otoritas pajak.</li>
-</ol>
-<h2>3. Pemesanan</h2>
-<ol>
-<li>Pemesanan dilakukan melalui formulir di website, WhatsApp, atau email resmi Kami.</li>
-<li>Pelanggan wajib memberikan data yang benar dan lengkap. Pesanan dianggap sah setelah pembayaran diterima dan dikonfirmasi oleh Kami.</li>
-<li>Pemesanan meeting room dan coworking bergantung pada ketersediaan jadwal. Jika jadwal yang dipilih tidak tersedia, Kami akan menawarkan jadwal pengganti atau mengembalikan dana secara penuh.</li>
-</ol>
-<h2>4. Harga dan pembayaran</h2>
-<ol>
-<li>Harga yang berlaku adalah harga yang tercantum di website pada saat pemesanan, dalam mata uang Rupiah. {TAX_NOTE}</li>
-<li>Pembayaran dapat dilakukan melalui Virtual Account, QRIS, e-wallet, kartu kredit/debit melalui mitra payment gateway berizin Bank Indonesia, atau transfer bank ke rekening atas nama {C["legal"]}. Kami tidak pernah meminta pembayaran ke rekening pribadi.</li>
-<li>Invoice/bukti pembayaran resmi dikirim ke email Pelanggan.</li>
-<li>Biaya layanan yang dikenakan oleh bank atau penyedia pembayaran (jika ada) ditampilkan sebelum pembayaran dilakukan.</li>
-</ol>
-<h2>5. Ketentuan khusus Virtual Office</h2>
-<ol>
-<li>Aktivasi dilakukan maksimal 2 (dua) hari kerja setelah pembayaran diterima dan dokumen lengkap: KTP penanggung jawab, NPWP, dan akta pendirian/SK Kemenkumham untuk badan usaha.</li>
-<li>Kami berhak menolak permohonan apabila dokumen tidak valid atau kegiatan usaha bertentangan dengan hukum, kesusilaan, atau ketentuan gedung. Dalam hal penolakan sebelum aktivasi, dana dikembalikan penuh.</li>
-<li>Alamat dilarang digunakan untuk kegiatan yang melanggar hukum, termasuk penipuan, perjudian, investasi ilegal, pinjaman online ilegal, atau kegiatan lain yang dilarang peraturan perundang-undangan. Pelanggaran mengakibatkan penghentian layanan tanpa pengembalian dana dan dapat dilaporkan kepada pihak berwenang.</li>
-<li>Kesesuaian zonasi dan KBLI usaha Pelanggan untuk keperluan perizinan (OSS) merupakan tanggung jawab Pelanggan.</li>
-<li>Setelah masa layanan berakhir dan tidak diperpanjang, Pelanggan wajib menghentikan penggunaan alamat dan memperbarui domisili usahanya dalam waktu 30 hari. Surat/paket yang diterima setelah masa layanan berakhir akan dikembalikan kepada pengirim.</li>
-<li>Kuota jam (private hour/meeting room) berlaku selama masa paket, tidak dapat diuangkan, dan sisa kuota tidak dapat diakumulasikan ke periode berikutnya.</li>
-</ol>
-<h2>6. Tata tertib penggunaan ruang</h2>
-<ul>
-<li>Pelanggan wajib mematuhi peraturan gedung {C["building"]}, menjaga kebersihan, dan tidak mengganggu pengguna lain.</li>
-<li>Dilarang merokok, membawa barang berbahaya, atau melakukan kegiatan yang melanggar hukum di area Kami.</li>
-<li>Kerusakan fasilitas akibat kelalaian Pelanggan menjadi tanggung jawab Pelanggan.</li>
-<li>Pemakaian melebihi durasi yang dipesan dikenakan biaya tambahan sesuai tarif yang berlaku.</li>
-</ul>
-<h2>7. Pembatalan dan pengembalian dana</h2>
-<p>Pembatalan, penjadwalan ulang, dan pengembalian dana diatur dalam <a href="kebijakan-refund.html">Kebijakan Pembatalan &amp; Refund</a> yang merupakan bagian tidak terpisahkan dari Syarat &amp; Ketentuan ini.</p>
-<h2>8. Batasan tanggung jawab</h2>
-<ol>
-<li>Kami tidak bertanggung jawab atas kehilangan barang pribadi Pelanggan di area bersama.</li>
-<li>Tanggung jawab Kami atas kerugian yang timbul dari layanan terbatas pada nilai pembayaran untuk layanan yang bersangkutan.</li>
-<li>Kami tidak bertanggung jawab atas keterlambatan atau kegagalan layanan akibat keadaan kahar (force majeure), termasuk bencana alam, gangguan listrik/internet dari penyedia, kebijakan pemerintah, atau penutupan gedung.</li>
-</ol>
-<h2>9. Data pribadi</h2>
-<p>Pengolahan data pribadi Pelanggan dilakukan sesuai <a href="kebijakan-privasi.html">Kebijakan Privasi</a> dan Undang-Undang Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi.</p>
-<h2>10. Perubahan ketentuan</h2>
-<p>Kami dapat mengubah Syarat &amp; Ketentuan ini sewaktu-waktu. Perubahan berlaku sejak dipublikasikan di website dan tidak berlaku surut terhadap pesanan yang sudah dibayar.</p>
-<h2>11. Hukum yang berlaku dan penyelesaian sengketa</h2>
-<p>Syarat &amp; Ketentuan ini tunduk pada hukum Republik Indonesia. Sengketa diselesaikan secara musyawarah; apabila tidak tercapai kesepakatan dalam 30 hari, diselesaikan melalui Pengadilan Negeri Jakarta Selatan.</p>
-<h2>12. Kontak</h2>
-<p>Pertanyaan dan keluhan dapat disampaikan ke <a href="mailto:{C["email"]}">{C["email"]}</a> atau WhatsApp {C["phone"]}. Kami menanggapi keluhan paling lambat 2 hari kerja.</p>''')
+    for f in sorted((CONTENT / "legal").glob("*.md")):
+        fm, body = read_md(f)
+        html = mdh(fill_tokens(body)).replace("<p>{{identitas}}</p>", MERCHANT_BLOCK).replace("{{identitas}}", MERCHANT_BLOCK)
+        html = html.replace("<table>", '<div class="table-wrap"><table class="price-table">').replace("</table>", "</table></div>")
+        title = fm.get("title", f.stem)
+        hero = page_hero(title, f"Terakhir diperbarui: {tgl(fm.get('updated'))}", title.replace("&", "&amp;"))
+        page(f"{f.stem}.html", f"{title} | {C['brand']}", fm.get("description", f"{title} {C['brand']}."),
+             hero + f'<section class="section"><div class="container legal">{html}</div></section>')
 
-    legal("kebijakan-privasi.html", "Kebijakan Privasi", "Kebijakan Privasi",
-          "Kebijakan privasi dan pelindungan data pribadi Adindra Office.", f'''
-<p>{C["legal"]} ("Kami"), selaku pengelola {C["brand"]}, berkomitmen melindungi data pribadi Anda sesuai Undang-Undang Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi (UU PDP). Kebijakan ini menjelaskan data apa yang Kami kumpulkan, untuk apa, dan bagaimana Anda dapat menggunakan hak Anda.</p>
-<h2>1. Data yang Kami kumpulkan</h2>
-<ul>
-<li><b>Data identitas &amp; kontak</b>: nama, email, nomor telepon/WhatsApp, nama perusahaan.</li>
-<li><b>Dokumen verifikasi</b> (khusus Virtual Office): KTP, NPWP, akta pendirian/SK Kemenkumham.</li>
-<li><b>Data transaksi</b>: layanan yang dipesan, nominal, waktu, dan status pembayaran. Data kartu dan rekening diproses langsung oleh mitra payment gateway; Kami <b>tidak</b> menyimpan nomor kartu Anda.</li>
-<li><b>Data teknis</b>: alamat IP, jenis perangkat, dan statistik kunjungan website yang dikumpulkan secara agregat.</li>
-</ul>
-<h2>2. Tujuan penggunaan data</h2>
-<ul>
-<li>Memproses pemesanan, pembayaran, invoice, dan aktivasi layanan.</li>
-<li>Menerbitkan surat keterangan domisili dan memenuhi kewajiban verifikasi pelanggan (KYC).</li>
-<li>Mengirim notifikasi surat/paket, jadwal, dan informasi layanan.</li>
-<li>Memenuhi kewajiban hukum, termasuk perpajakan dan permintaan instansi berwenang.</li>
-<li>Mengirim informasi promosi, hanya dengan persetujuan Anda dan dapat dihentikan kapan saja.</li>
-</ul>
-<h2>3. Dasar pemrosesan</h2>
-<p>Kami memproses data berdasarkan pelaksanaan perjanjian layanan dengan Anda, persetujuan Anda, serta pemenuhan kewajiban hukum.</p>
-<h2>4. Berbagi data dengan pihak ketiga</h2>
-<p>Kami tidak menjual data pribadi Anda. Data hanya dibagikan seperlunya kepada:</p>
-<ul>
-<li>Mitra payment gateway dan bank untuk memproses pembayaran;</li>
-<li>Pengelola gedung {C["building"]} untuk keperluan akses dan domisili;</li>
-<li>Instansi pemerintah apabila diwajibkan oleh peraturan perundang-undangan.</li>
-</ul>
-<h2>5. Penyimpanan dan keamanan</h2>
-<p>Data disimpan selama Anda menjadi pelanggan dan paling lama 5 tahun setelah layanan berakhir untuk keperluan hukum dan perpajakan, kemudian dihapus atau dianonimkan. Kami menerapkan pengamanan teknis dan organisasi yang wajar, termasuk koneksi terenkripsi (HTTPS) dan pembatasan akses dokumen.</p>
-<h2>6. Hak Anda</h2>
-<p>Sesuai UU PDP, Anda berhak mengakses, memperbaiki, meminta salinan, menarik persetujuan, dan meminta penghapusan data pribadi Anda (dengan memperhatikan kewajiban penyimpanan menurut hukum). Ajukan permintaan ke <a href="mailto:{C["email"]}">{C["email"]}</a>; Kami menanggapi paling lambat 3 x 24 jam kerja.</p>
-<h2>7. Cookie</h2>
-<p>Website ini dapat menggunakan cookie dan layanan pihak ketiga (seperti Google Maps dan Google Fonts) untuk menampilkan konten. Anda dapat menonaktifkan cookie melalui pengaturan peramban.</p>
-<h2>8. Perubahan kebijakan</h2>
-<p>Perubahan Kebijakan Privasi akan dipublikasikan di halaman ini dengan tanggal pembaruan terbaru.</p>
-<h2>9. Kontak</h2>{MERCHANT_BLOCK}''')
 
-    legal("kebijakan-refund.html", "Kebijakan Pembatalan & Refund", "Kebijakan Refund",
-          "Ketentuan pembatalan, penjadwalan ulang, dan pengembalian dana layanan Adindra Office.", f'''
-<p>Kebijakan ini menjelaskan ketentuan pembatalan, penjadwalan ulang, dan pengembalian dana (refund) untuk seluruh layanan {C["brand"]} ({C["legal"]}).</p>
-<h2>1. Ringkasan</h2>
-<div class="table-wrap"><table class="price-table">
-<thead><tr><th>Layanan</th><th>Refund penuh</th><th>Tidak dapat direfund</th></tr></thead>
-<tbody>
-<tr><td>Meeting Room</td><td>Dibatalkan ≥ 24 jam sebelum jadwal</td><td>Dibatalkan &lt; 24 jam sebelum jadwal atau tidak hadir (dapat dijadwalkan ulang 1 kali, paling lambat 7 hari)</td></tr>
-<tr><td>Coworking Day Pass</td><td>Dibatalkan paling lambat H-1</td><td>Pada hari pemakaian atau tidak hadir</td></tr>
-<tr><td>Coworking Bulanan</td><td>Dibatalkan sebelum tanggal mulai</td><td>Setelah masa membership dimulai</td></tr>
-<tr><td>Virtual Office</td><td>Sebelum aktivasi (sebelum surat domisili terbit), atau permohonan ditolak oleh Kami</td><td>Setelah aktivasi / surat domisili terbit</td></tr>
-<tr><td>Konsultasi</td><td>Dibatalkan ≥ 24 jam sebelum jadwal</td><td>Dibatalkan &lt; 24 jam atau tidak hadir (dapat dijadwalkan ulang 1 kali)</td></tr>
-</tbody></table></div>
-<h2>2. Kondisi refund penuh tanpa potongan</h2>
-<ul>
-<li>Layanan tidak dapat Kami sediakan (jadwal penuh, ruang tidak tersedia, atau permohonan Virtual Office ditolak);</li>
-<li>Pembayaran ganda atau kelebihan pembayaran;</li>
-<li>Gangguan fasilitas dari pihak Kami yang membuat layanan tidak dapat digunakan.</li>
-</ul>
-<h2>3. Penjadwalan ulang</h2>
-<p>Meeting room, day pass, dan sesi konsultasi dapat dijadwalkan ulang tanpa biaya apabila diajukan paling lambat 24 jam sebelum jadwal, sesuai ketersediaan.</p>
-<h2>4. Cara mengajukan pembatalan/refund</h2>
-<ol>
-<li>Kirim email ke <a href="mailto:{C["email"]}">{C["email"]}</a> atau WhatsApp {C["phone"]} dengan menyertakan nomor pesanan, nama pemesan, dan alasan pembatalan.</li>
-<li>Kami memverifikasi pengajuan paling lambat 2 hari kerja.</li>
-<li>Refund yang disetujui dikembalikan melalui metode pembayaran semula atau ke rekening atas nama pemesan dalam 7–14 hari kerja, tergantung proses bank/penyedia pembayaran.</li>
-</ol>
-<h2>5. Ketentuan lain</h2>
-<ul>
-<li>Biaya transaksi pihak ketiga yang tidak dapat ditarik kembali (jika ada) dapat dipotong dari nominal refund, kecuali pembatalan disebabkan oleh pihak Kami.</li>
-<li>Layanan yang dihentikan karena pelanggaran <a href="syarat-ketentuan.html">Syarat &amp; Ketentuan</a> tidak berhak atas refund.</li>
-<li>Kuota jam yang tidak terpakai pada paket Virtual Office tidak dapat diuangkan.</li>
-</ul>
-<h2>6. Kontak</h2>{MERCHANT_BLOCK}''')
+def article_card(a):
+    img = f'<img src="{src(a.get("image"))}" alt="{a["title"]}" loading="lazy" width="900" height="560">' if a.get("image") else ""
+    return f'''<article class="card service">{img}<div class="body">
+  <p class="small muted" style="margin:0 0 6px">{tgl(a["date"])}</p>
+  <h3><a href="artikel-{a["slug"]}.html" style="color:inherit">{a["title"]}</a></h3>
+  <p class="muted">{a.get("description", "")}</p>
+  <div class="btn-row" style="margin-top:auto"><a class="btn btn-outline" href="artikel-{a["slug"]}.html">Baca Artikel</a></div></div></article>'''
+
+
+def latest_articles():
+    if not ARTICLES:
+        return ""
+    cards = "".join(article_card(a) for a in ARTICLES[:3])
+    return f'''<section class="section"><div class="container">
+  <div class="center"><span class="eyebrow">Artikel</span><h2>Insight untuk pertumbuhan bisnis Anda</h2></div>
+  <div class="grid g3" style="margin-top:36px">{cards}</div>
+  <p class="center" style="margin-top:24px"><a href="artikel.html">Lihat semua artikel →</a></p>
+</div></section>'''
+
+
+def build_articles():
+    cards = "".join(article_card(a) for a in ARTICLES) or '<p class="muted">Belum ada artikel.</p>'
+    page("artikel.html", f"Artikel & Berita | {C['brand']}", "Artikel seputar virtual office, coworking, meeting room, dan pengelolaan bisnis.",
+         page_hero("Artikel &amp; Berita", "Insight seputar ruang kerja, legalitas, dan pengelolaan bisnis.", "Artikel")
+         + f'<section class="section"><div class="container"><div class="grid g3">{cards}</div></div></section>' + cta())
+    for a in ARTICLES:
+        img = f'<img src="{src(a["image"])}" alt="{a["title"]}" style="border-radius:18px;margin-bottom:28px;width:100%;aspect-ratio:16/9;object-fit:cover">' if a.get("image") else ""
+        body = page_hero(a["title"], tgl(a["date"]), '<a href="artikel.html">Artikel</a>') + f'''
+<section class="section"><div class="container legal">{img}{mdh(a["body"])}
+  <p style="margin-top:40px"><a href="artikel.html">← Semua artikel</a></p></div></section>{cta()}'''
+        page(f'artikel-{a["slug"]}.html', f'{a["title"]} | {C["brand"]}', a.get("description", ""), body, active="artikel.html")
 
 
 def build_misc():
     pages = ["index.html", "virtual-office.html", "coworking-space.html", "meeting-room.html", "konsultasi-bisnis.html",
-             "harga.html", "tentang-kami.html", "faq.html", "kontak.html", "pesan.html",
+             "harga.html", "tentang-kami.html", "faq.html", "kontak.html", "pesan.html", "artikel.html",
              "syarat-ketentuan.html", "kebijakan-privasi.html", "kebijakan-refund.html"]
+    pages += [f'artikel-{a["slug"]}.html' for a in ARTICLES]
     urls = "".join(f"<url><loc>{C['domain']}/{'' if p == 'index.html' else p}</loc></url>" for p in pages)
     (OUT / "sitemap.xml").write_text(
         f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>\n')
-    (OUT / "robots.txt").write_text(f"User-agent: *\nDisallow: /terima-kasih.html\nSitemap: {C['domain']}/sitemap.xml\n")
-    cat = [{k: p[k] for k in ("id", "group", "name", "price", "unit", "qty_label", "max", "pay_link")} for p in CATALOG]
+    (OUT / "robots.txt").write_text(f"User-agent: *\nDisallow: /terima-kasih.html\nDisallow: /admin/\nSitemap: {C['domain']}/sitemap.xml\n")
+    # Redirect URL artikel lama WordPress (/slug/) ke halaman artikel baru
+    redirects = ["/berita-artikel/*  /artikel.html  301"]
+    redirects += [f'/{a["slug"]}/*  /artikel-{a["slug"]}.html  301' for a in ARTICLES]
+    (OUT / "_redirects").write_text("\n".join(redirects) + "\n")
+    keys = ("id", "group", "name", "price", "unit", "qty_label", "max", "pay_link")
+    cat = [{k: p.get(k) for k in keys} for p in CATALOG]
     (OUT / "assets/js/catalog.js").write_text(
-        "/* Dibuat otomatis oleh build.py — ubah harga & tautan pembayaran di build.py */\n"
+        "/* Dibuat otomatis oleh build.py dari content/pengaturan/layanan.yml */\n"
         f"window.ADINDRA = {json.dumps({'wa': C['wa'], 'email': C['email'], 'catalog': cat}, ensure_ascii=False, indent=1)};\n",
         encoding="utf-8")
-    (OUT / "404.html").write_text("")  # diisi di bawah
     body = page_hero("Halaman tidak ditemukan", "Maaf, halaman yang Anda cari tidak tersedia.", "404") + \
         '<section class="section"><div class="container center"><a class="btn btn-primary" href="index.html">Kembali ke Beranda</a></div></section>'
-    page("404.html", "Halaman tidak ditemukan | Adindra Office", "Halaman tidak ditemukan.", body)
+    page("404.html", f"Halaman tidak ditemukan | {C['brand']}", "Halaman tidak ditemukan.", body)
+    p404 = OUT / "404.html"  # 404 bisa tampil di URL bersubfolder: pakai base "/"
+    p404.write_text(p404.read_text(encoding="utf-8").replace("<head>", '<head>\n<base href="/">', 1), encoding="utf-8")
+
+
+def prepare_output():
+    if OUT.exists():
+        shutil.rmtree(OUT)
+    shutil.copytree(ROOT / "static", OUT)
+    shutil.copytree(ROOT / "admin", OUT / "admin")
 
 
 if __name__ == "__main__":
-    (OUT / "assets/js").mkdir(parents=True, exist_ok=True)
+    prepare_output()
     build_index(); build_vo(); build_cowork(); build_meeting(); build_bf(); build_harga()
-    build_about(); build_faq(); build_contact(); build_order(); build_thanks(); build_legal(); build_misc()
-    print("Selesai:", ", ".join(sorted(p.name for p in OUT.glob("*.html"))))
+    build_about(); build_faq(); build_contact(); build_order(); build_thanks(); build_legal(); build_articles(); build_misc()
+    print("Selesai:", len(list(OUT.glob("*.html"))), "halaman")

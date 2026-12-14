@@ -1,7 +1,7 @@
-# Konfigurasi Netlify: folder public/ langsung dipublikasikan (tanpa build).
+# Konfigurasi Netlify: build.py membuat folder public/ dari content/ + static/.
 [build]
   publish = "public"
-  command = ""
+  command = "python3 build.py"
 
 [[headers]]
   for = "/*"

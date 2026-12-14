@@ -1,0 +1,63 @@
+items:
+- q: Apa itu virtual office?
+  a: Virtual office adalah layanan alamat bisnis resmi beserta fasilitas penunjang kantor (resepsionis, penerimaan surat, ruang kerja/meeting sesuai kuota) tanpa harus menyewa ruang kantor penuh.
+  tampil_di:
+  - beranda
+  - virtual-office
+- q: Apakah alamat virtual office bisa dipakai untuk NIB dan legalitas usaha?
+  a: Alamat dapat digunakan sebagai domisili usaha sesuai ketentuan gedung dan peraturan yang berlaku di wilayah DKI Jakarta. Kami menerbitkan surat keterangan domisili gedung setelah dokumen Anda diverifikasi. Kesesuaian zonasi dan KBLI usaha Anda tetap menjadi tanggung jawab pemohon; tim kami siap membantu mengecek sebelum Anda membayar.
+  tampil_di:
+  - beranda
+  - virtual-office
+- q: Dokumen apa yang diperlukan untuk virtual office?
+  a: KTP penanggung jawab, NPWP, dan akta pendirian/SK Kemenkumham (untuk badan usaha). Untuk usaha perorangan cukup KTP dan NPWP.
+  tampil_di:
+  - beranda
+  - virtual-office
+- q: Bagaimana cara membayar?
+  a: Setelah mengisi formulir pemesanan, Anda dapat membayar melalui Virtual Account bank, QRIS, e-wallet, atau kartu kredit/debit melalui mitra payment gateway berizin Bank Indonesia. Transfer bank manual juga tersedia.
+  tampil_di:
+  - beranda
+- q: Apakah bisa refund jika batal?
+  a: Bisa, sesuai [Kebijakan Pembatalan & Refund](kebijakan-refund.html). Contohnya, pembatalan meeting room paling lambat 24 jam sebelum jadwal mendapat refund penuh.
+  tampil_di:
+  - beranda
+- q: Berapa lama aktivasi virtual office?
+  a: Maksimal 2 hari kerja setelah pembayaran diterima dan dokumen lengkap.
+  tampil_di:
+  - virtual-office
+- q: Apakah surat dan paket saya akan diberitahukan?
+  a: Ya. Setiap surat/paket yang diterima akan kami informasikan melalui WhatsApp atau email, dan dapat diambil di resepsionis pada jam operasional.
+  tampil_di:
+  - virtual-office
+- q: Apakah meeting room bisa disewa oleh non-member?
+  a: Bisa. Meeting room dapat disewa per jam oleh perusahaan maupun perorangan, sesuai ketersediaan jadwal.
+  tampil_di:
+  - meeting-room
+- q: Apakah tersedia faktur/invoice resmi?
+  a: Ya. Setiap pembayaran mendapat invoice atas nama [NAMA PT]. Faktur pajak tersedia untuk pelanggan PKP sesuai ketentuan perpajakan.
+  tampil_di: []
+- q: Bagaimana jika saya ingin memperpanjang atau upgrade paket?
+  a: Anda dapat memperpanjang atau upgrade kapan saja. Untuk upgrade, Anda cukup membayar selisih harga secara proporsional sisa masa layanan.
+  tampil_di:
+  - virtual-office
+- q: Bagaimana cara memastikan jadwal meeting room tersedia?
+  a: Pilih tanggal dan jam di formulir pemesanan. Tim kami mengonfirmasi ketersediaan sebelum pembayaran diproses; jika jadwal penuh, Anda dapat memilih jadwal lain atau mendapat refund penuh.
+  tampil_di:
+  - meeting-room
+- q: Apakah bisa menambah durasi saat sedang meeting?
+  a: Bisa, jika jadwal berikutnya kosong. Tambahan durasi ditagihkan sesuai tarif per jam.
+  tampil_di:
+  - meeting-room
+- q: Apakah coworking perlu booking dulu?
+  a: Disarankan memesan minimal 1 hari sebelumnya agar meja tersedia. Pemesanan dan pembayaran dapat dilakukan langsung dari halaman Pesan.
+  tampil_di:
+  - coworking
+- q: Bisakah membawa tamu ke area coworking?
+  a: Bisa, tamu dapat menunggu di area lobi. Untuk pertemuan, gunakan meeting room agar lebih privat.
+  tampil_di:
+  - coworking
+- q: Bagaimana jika berhalangan hadir (day pass)?
+  a: Day pass dapat dijadwalkan ulang paling lambat H-1. Lihat [Kebijakan Refund](kebijakan-refund.html).
+  tampil_di:
+  - coworking

@@ -1,0 +1,181 @@
+# Konfigurasi dashboard admin (Decap CMS)
+# Login memakai akun GitHub yang punya akses tulis ke repository ini.
+backend:
+  name: github
+  repo: ptpunyapeluangstudio-arch/adindra-office
+  branch: main
+  site_domain: adindra-office.netlify.app
+  commit_messages:
+    create: "Tambah {{collection}} “{{slug}}”"
+    update: "Ubah {{collection}} “{{slug}}”"
+    delete: "Hapus {{collection}} “{{slug}}”"
+    uploadMedia: "Upload “{{path}}”"
+    deleteMedia: "Hapus “{{path}}”"
+
+site_url: https://adindra-office.netlify.app
+display_url: https://adindra-office.netlify.app
+logo_url: /assets/img/logo.png
+
+media_folder: static/assets/uploads
+public_folder: /assets/uploads
+
+collections:
+  # ------------------------------------------------------------------ ARTIKEL
+  - name: artikel
+    label: Artikel
+    label_singular: Artikel
+    description: Artikel blog yang tampil di halaman Artikel dan di beranda (3 terbaru).
+    folder: content/artikel
+    create: true
+    slug: "{{slug}}"
+    sortable_fields: [date, title]
+    summary: "{{title}} ({{date}})"
+    fields:
+      - {label: Judul, name: title, widget: string}
+      - {label: Tanggal, name: date, widget: datetime, format: "YYYY-MM-DD", date_format: "DD/MM/YYYY", time_format: false}
+      - {label: Ringkasan (untuk Google & kartu artikel, maks. 160 karakter), name: description, widget: text}
+      - {label: Gambar utama, name: image, widget: image, required: false}
+      - {label: Simpan sebagai draf (tidak ditampilkan), name: draft, widget: boolean, default: false, required: false}
+      - {label: Isi artikel, name: body, widget: markdown}
+
+  # --------------------------------------------------------------- PENGATURAN
+  - name: pengaturan
+    label: Pengaturan Website
+    editor: {preview: false}
+    files:
+      - name: perusahaan
+        label: Data Perusahaan & Legalitas
+        file: content/pengaturan/perusahaan.yml
+        fields:
+          - {label: Nama brand, name: brand, widget: string}
+          - {label: Nama badan usaha (PT/CV) – harus sama dengan NIB & rekening, name: legal, widget: string}
+          - {label: NIB, name: nib, widget: string}
+          - {label: NPWP perusahaan, name: npwp, widget: string}
+          - {label: Nama gedung, name: building, widget: string}
+          - {label: Lantai & nomor unit, name: unit, widget: string}
+          - {label: Jalan, name: street, widget: string}
+          - {label: Kelurahan, kecamatan, kota, provinsi, name: area, widget: string}
+          - {label: Kode pos, name: postal, widget: string}
+          - {label: Telepon (format tampilan), name: phone, widget: string, hint: "Contoh: +62 821-5451-2266"}
+          - {label: Nomor WhatsApp (format 62…, tanpa + dan spasi), name: wa, widget: string, pattern: ['^62[0-9]{8,13}$', 'Gunakan format 628xxxxxxxxxx']}
+          - {label: Email, name: email, widget: string}
+          - {label: Jam operasional, name: hours, widget: string}
+          - {label: Link Google Maps, name: maps, widget: string}
+          - {label: Domain website, name: domain, widget: string, hint: "Contoh: https://adindraoffice.id (tanpa / di akhir)"}
+          - {label: Keterangan pajak pada harga, name: tax_note, widget: string, hint: "Contoh: Harga belum termasuk PPN 11%"}
+
+      - name: layanan
+        label: Layanan & Harga
+        file: content/pengaturan/layanan.yml
+        fields:
+          - label: Daftar layanan
+            name: items
+            widget: list
+            summary: "{{fields.name}} – {{fields.price}}/{{fields.unit}}"
+            fields:
+              - {label: Kode layanan (jangan diubah untuk layanan yang sudah ada), name: id, widget: string, pattern: ['^[a-z0-9-]+$', 'Huruf kecil, angka, dan tanda - saja']}
+              - {label: Kategori, name: group, widget: select, options: ["Virtual Office", "Meeting Room", "Coworking Space", "Konsultasi Akuntansi & Pajak"]}
+              - {label: Nama layanan, name: name, widget: string}
+              - {label: Harga (Rupiah, angka saja tanpa titik), name: price, widget: number, value_type: int, min: 0, required: false, hint: "Kosongkan bila belum ada harga (akan tampil [HARGA])"}
+              - {label: Satuan, name: unit, widget: select, options: [tahun, bulan, hari, jam, sesi]}
+              - {label: Label jumlah di form pemesanan, name: qty_label, widget: string, hint: "Contoh: Durasi (jam)"}
+              - {label: Jumlah maksimal per pesanan, name: max, widget: number, value_type: int, min: 1, default: 1}
+              - {label: Tautan pembayaran (Payment Link dari payment gateway), name: pay_link, widget: string, required: false, hint: "Kosongkan jika belum ada; pesanan akan dikirim via WhatsApp"}
+
+      - name: virtual-office
+        label: Paket Virtual Office
+        file: content/pengaturan/virtual-office.yml
+        fields:
+          - label: Paket (urutan = kolom Bronze, Silver, Gold di tabel fasilitas)
+            name: plans
+            widget: list
+            summary: "{{fields.title}}"
+            fields:
+              - {label: Kode layanan (harus ada di Layanan & Harga), name: id, widget: string}
+              - {label: Nama paket, name: title, widget: string}
+              - {label: Keterangan singkat, name: subtitle, widget: string}
+              - {label: Tandai "Paling Diminati", name: featured, widget: boolean, default: false, required: false}
+          - label: Tabel fasilitas
+            name: features
+            widget: list
+            summary: "{{fields.name}}"
+            hint: "Isi ✓ jika termasuk, – jika tidak, atau teks (mis. 96 jam/tahun)"
+            fields:
+              - {label: Fasilitas, name: name, widget: string}
+              - {label: Paket 1 (Bronze), name: bronze, widget: string, default: "✓"}
+              - {label: Paket 2 (Silver), name: silver, widget: string, default: "✓"}
+              - {label: Paket 3 (Gold), name: gold, widget: string, default: "✓"}
+
+      - name: beranda
+        label: Beranda
+        file: content/pengaturan/beranda.yml
+        fields:
+          - {label: Teks kecil di atas judul, name: hero_eyebrow, widget: string}
+          - {label: Judul (bagian awal), name: hero_title, widget: string}
+          - {label: Judul (bagian berwarna), name: hero_highlight, widget: string}
+          - {label: Judul (bagian akhir), name: hero_title_after, widget: string}
+          - {label: Paragraf pembuka, name: hero_lead, widget: text}
+          - {label: Foto utama, name: hero_image, widget: image}
+          - {label: Poin kepercayaan (di bawah tombol), name: trust, widget: list, field: {label: Poin, name: poin, widget: string}}
+          - {label: Judul bagian "Mengapa Kami", name: why_title, widget: string}
+          - {label: Teks bagian "Mengapa Kami", name: why_text, widget: text}
+          - {label: Poin keunggulan, name: why_points, widget: list, field: {label: Poin, name: poin, widget: string}}
+          - {label: Foto bagian "Mengapa Kami", name: why_image, widget: image}
+          - label: Galeri foto (beranda & Tentang Kami)
+            name: gallery
+            widget: list
+            summary: "{{fields.caption}}"
+            fields:
+              - {label: Foto, name: image, widget: image}
+              - {label: Keterangan, name: caption, widget: string}
+
+      - name: faq
+        label: FAQ
+        file: content/pengaturan/faq.yml
+        fields:
+          - label: Pertanyaan
+            name: items
+            widget: list
+            summary: "{{fields.q}}"
+            fields:
+              - {label: Pertanyaan, name: q, widget: string}
+              - {label: Jawaban, name: a, widget: markdown, buttons: [bold, italic, link], editor_components: []}
+              - label: Tampilkan juga di halaman
+                name: tampil_di
+                widget: select
+                multiple: true
+                required: false
+                options:
+                  - {label: Beranda, value: beranda}
+                  - {label: Virtual Office, value: virtual-office}
+                  - {label: Coworking Space, value: coworking}
+                  - {label: Meeting Room, value: meeting-room}
+                hint: Semua pertanyaan selalu tampil di halaman FAQ.
+
+      - name: meeting-room
+        label: Spesifikasi Meeting Room
+        file: content/pengaturan/meeting-room.yml
+        fields:
+          - label: Spesifikasi
+            name: specs
+            widget: list
+            summary: "{{fields.label}}: {{fields.value}}"
+            fields:
+              - {label: Judul, name: label, widget: string}
+              - {label: Isi, name: value, widget: string}
+
+  # -------------------------------------------------------------------- LEGAL
+  - name: legal
+    label: Halaman Legal
+    description: >-
+      Kode berikut otomatis diganti dengan Data Perusahaan: {{brand}}, {{nama_pt}}, {{nib}}, {{npwp}},
+      {{gedung}}, {{alamat}}, {{email}}, {{telepon}}, {{jam}}, {{pajak}}. Tulis {{identitas}} di baris
+      tersendiri untuk menampilkan kotak identitas perusahaan.
+    editor: {preview: false}
+    files:
+      - {name: syarat-ketentuan, label: Syarat & Ketentuan, file: content/legal/syarat-ketentuan.md, fields: &legal
+          [{label: Judul, name: title, widget: string},
+           {label: Terakhir diperbarui, name: updated, widget: datetime, format: "YYYY-MM-DD", date_format: "DD/MM/YYYY", time_format: false},
+           {label: Isi, name: body, widget: markdown}]}
+      - {name: kebijakan-privasi, label: Kebijakan Privasi, file: content/legal/kebijakan-privasi.md, fields: *legal}
+      - {name: kebijakan-refund, label: Kebijakan Pembatalan & Refund, file: content/legal/kebijakan-refund.md, fields: *legal}

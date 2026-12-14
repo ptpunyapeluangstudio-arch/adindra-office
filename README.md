@@ -8,21 +8,38 @@ dan Refund.
 ## Isi folder
 
 ```
-build.py              ← generator: data perusahaan, harga, dan isi semua halaman
-public/               ← FOLDER INI YANG DI-UPLOAD ke hosting (public_html)
-  index.html                 Beranda
-  virtual-office.html        Virtual Office + paket + tabel perbandingan
-  coworking-space.html       Coworking (day pass & bulanan)
-  meeting-room.html          Meeting room (per jam & setengah hari)
-  konsultasi-bisnis.html     Konsultasi akuntansi & pajak
-  harga.html                 Daftar harga lengkap
-  pesan.html                 Formulir pemesanan + ringkasan total (checkout)
-  terima-kasih.html          Halaman tujuan setelah bayar (redirect URL payment gateway)
-  tentang-kami.html, faq.html, kontak.html
-  syarat-ketentuan.html, kebijakan-privasi.html, kebijakan-refund.html
-  404.html, sitemap.xml, robots.txt
-  assets/css, assets/js, assets/img
+content/                 ← SEMUA KONTEN (diedit lewat dashboard /admin atau GitHub)
+  pengaturan/perusahaan.yml     data perusahaan, NIB, alamat, kontak, keterangan pajak
+  pengaturan/layanan.yml        layanan, harga, tautan pembayaran
+  pengaturan/virtual-office.yml paket & tabel fasilitas virtual office
+  pengaturan/beranda.yml        teks & foto beranda, galeri
+  pengaturan/faq.yml            FAQ (+ pilihan halaman tempat tampil)
+  pengaturan/meeting-room.yml   spesifikasi meeting room
+  legal/*.md                    Syarat & Ketentuan, Privasi, Refund
+  artikel/*.md                  artikel blog
+static/assets/           ← CSS, JS, gambar (uploads/ = gambar dari dashboard)
+admin/                   ← dashboard admin (Decap CMS) → /admin
+build.py                 ← membuat website di public/ dari content/ + static/
+netlify.toml, requirements.txt  ← Netlify menjalankan `python3 build.py` otomatis
+public/                  ← HASIL build (tidak disimpan di git)
 ```
+
+## Dashboard admin (/admin)
+
+Client membuka `https://<domain>/admin`, klik **Login with GitHub**, lalu bisa mengedit:
+Artikel, Data Perusahaan, Layanan & Harga, Paket Virtual Office, Beranda, FAQ,
+Spesifikasi Meeting Room, dan Halaman Legal. Setiap **Publish** membuat commit ke GitHub,
+dan Netlify otomatis membangun ulang website (±1 menit).
+
+Syarat:
+1. OAuth GitHub terpasang di Netlify (Project configuration → Access & security → OAuth →
+   GitHub), memakai GitHub OAuth App dengan callback `https://api.netlify.com/auth/done`.
+2. Akun GitHub client diundang sebagai collaborator (Write) di repository ini.
+3. Jika domain berubah, sesuaikan `site_domain`, `site_url`, dan `display_url` di
+   `admin/config.yml`. `site_domain` tetap boleh `adindra-office.netlify.app`.
+
+Teks halaman layanan (Virtual Office, Coworking, Meeting Room, Konsultasi, Tentang Kami,
+Kontak) masih ditulis di `build.py`. Perubahan di bagian itu dikerjakan developer.
 
 ## 1. WAJIB: ganti placeholder sebelum go-live
 
@@ -33,7 +50,7 @@ public/               ← FOLDER INI YANG DI-UPLOAD ke hosting (public_html)
 | `[NPWP PERUSAHAAN]` | NPWP badan usaha |
 | `[LANTAI & NOMOR UNIT]` | Lantai/unit di Ciputra World 2 |
 | `[JAM OPERASIONAL, mis. ...]` | Jam buka, mis. `Senin–Jumat, 08.00–17.00 WIB` |
-| `[HARGA]` | Harga meeting room, coworking, konsultasi (lihat CATALOG di build.py) |
+| `[HARGA]` | Harga meeting room, coworking, konsultasi (dashboard → Layanan & Harga) |
 | `[KETERANGAN PAJAK: ...]` | mis. `Harga belum termasuk PPN 11%` |
 | `[KAPASITAS, mis. 4–8 orang]` | Kapasitas meeting room (meeting-room.html) |
 
@@ -46,16 +63,13 @@ Juga konfirmasi dengan client:
 - Periode harga Virtual Office ditulis **per tahun** (mengikuti "96 jam/tahun" di website lama).
 
 ### Cara mengganti
-**Opsi A (disarankan): pakai build.py.** Ubah `COMPANY`, `CATALOG`, dan `TAX_NOTE` di bagian
-atas `build.py`, lalu jalankan:
+Paling mudah lewat dashboard **/admin**: menu *Pengaturan Website → Data Perusahaan*
+dan *Layanan & Harga*. Bisa juga dengan mengedit file di `content/pengaturan/` langsung di
+GitHub. Untuk build lokal:
 
 ```bash
-python3 build.py
+pip install -r requirements.txt && python3 build.py
 ```
-
-**Opsi B: tanpa Python.** Buka folder `public/` di VS Code, lalu gunakan *Find & Replace in
-Files* (Ctrl+Shift+H) untuk tiap placeholder. Harga di halaman pesan diambil dari
-`public/assets/js/catalog.js`, jadi ubah juga file itu.
 
 ## 2. Alur pembayaran
 
@@ -64,7 +78,7 @@ payment gateway (contoh: Xendit Payment Link, Midtrans Payment Link, Duitku Pop/
 
 1. Setelah akun merchant aktif, buat satu Payment Link per produk berharga tetap
    (mis. VO Bronze 1 tahun).
-2. Isi URL-nya di `pay_link` pada CATALOG di build.py, lalu jalankan build ulang.
+2. Isi URL-nya di kolom **Tautan pembayaran** (dashboard → Layanan & Harga).
 3. Atur *redirect URL / success URL* di dashboard payment gateway ke
    `https://adindraoffice.id/terima-kasih.html`.
 
@@ -103,12 +117,11 @@ diperlukan backend kecil (mis. PHP di hosting yang sama) yang memanggil API paym
 4. Domain: **Domain management → Add a domain** → `adindraoffice.id`, lalu arahkan DNS
    sesuai instruksi Netlify. HTTPS aktif otomatis.
 
-Setelah mengubah `build.py`, jalankan `python3 build.py`, lalu commit folder `public/`
-yang ikut berubah.
+Netlify menjalankan `python3 build.py` sendiri. Folder `public/` tidak perlu di-commit.
 
 ## 5. Upload ke hosting biasa (alternatif Netlify)
 
-Upload **isi** folder `public/` ke `public_html` (cPanel File Manager atau FTP). Backup
+Jalankan build, lalu upload **isi** folder `public/` ke `public_html` (cPanel File Manager atau FTP). Backup
 WordPress lama terlebih dahulu. Alternatifnya, pindahkan WordPress ke subfolder lalu nonaktifkan.
 
 Jika ingin mempertahankan URL lama, tambahkan redirect di `.htaccess`:
@@ -127,5 +140,5 @@ ErrorDocument 404 /404.html
 
 Foto yang dipakai adalah foto asli dari website lama (gedung, lobi, ruang kerja), sudah
 dikompres. Foto stok/AI (resepsionis AI, kalkulator, dll.) sengaja tidak dipakai. Untuk hasil
-terbaik, tambahkan foto asli meeting room dan area resepsionis. Simpan di `public/assets/img/`
-dengan nama yang sama untuk mengganti foto yang ada.
+terbaik, tambahkan foto asli meeting room dan area resepsionis. Upload lewat dashboard, atau simpan di
+`static/assets/img/` dengan nama yang sama untuk mengganti foto yang ada.
