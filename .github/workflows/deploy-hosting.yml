@@ -9,6 +9,7 @@
 #   FTP_SERVER_DIR  folder tujuan di server, default "./" (akun FTP yang direktorinya public_html)
 #   FTP_PROTOCOL    "ftps" (default) atau "ftp" bila hosting tidak mendukung FTPS
 #   FTP_PORT        default 21
+#   FTP_SECURITY    "loose" (default, terima sertifikat FTPS shared hosting) atau "strict"
 name: Deploy ke hosting
 
 on:
@@ -32,14 +33,22 @@ jobs:
           if [ -z "$FTP_SERVER" ]; then
             echo "::warning::Secret FTP_SERVER belum diisi, upload ke hosting dilewati."
             echo "ready=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "ready=true" >> "$GITHUB_OUTPUT"
+            exit 0
           fi
+          # Bersihkan isian: buang ftp:// / ftps://, spasi, garis miring, dan :port
+          host="$(printf '%s' "$FTP_SERVER" | tr -d '[:space:]' | sed -E 's#^[a-zA-Z]+://##; s#/.*$##; s#:[0-9]+$##')"
+          echo "::add-mask::$host"
+          if ! getent hosts "$host" > /dev/null; then
+            echo "::error::Alamat di secret FTP_SERVER tidak ditemukan di DNS. Isi hanya nama server, mis. ftp.adindraoffice.id (tanpa ftp://, spasi, atau port)."
+            exit 1
+          fi
+          echo "FTP_HOST=$host" >> "$GITHUB_ENV"
+          echo "ready=true" >> "$GITHUB_OUTPUT"
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         if: steps.cfg.outputs.ready == 'true'
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         if: steps.cfg.outputs.ready == 'true'
         with:
           python-version: "3.12"
@@ -54,11 +63,12 @@ jobs:
         if: steps.cfg.outputs.ready == 'true'
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
-          server: ${{ secrets.FTP_SERVER }}
+          server: ${{ env.FTP_HOST }}
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
           protocol: ${{ vars.FTP_PROTOCOL || 'ftps' }}
           port: ${{ vars.FTP_PORT || 21 }}
+          security: ${{ vars.FTP_SECURITY || 'loose' }}
           local-dir: ./public/
           server-dir: ${{ vars.FTP_SERVER_DIR || './' }}
           exclude: |
