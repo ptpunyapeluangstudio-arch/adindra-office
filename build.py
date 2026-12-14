@@ -67,7 +67,14 @@ def src(path):
 COMPANY = load("perusahaan.yml")
 C = COMPANY
 TAX_NOTE = C.get("tax_note", "")
-ADDRESS = f'{C["building"]}, {C["unit"]}, {C["street"]}, {C["area"]} {C.get("postal", "")}'.strip()
+ADDRESS = (", ".join(x for x in [C.get("building"), C.get("unit"), C.get("street"), C.get("area")] if x)
+           + (" " + str(C["postal"]) if C.get("postal") else ""))
+HOURS = C.get("hours") or ""
+
+
+def opt(text, wrap="{}"):
+    """Tampilkan teks hanya jika diisi."""
+    return wrap.format(text) if text else ""
 CATALOG = load("layanan.yml").get("items", [])
 VO = load("virtual-office.yml")
 HOME = load("beranda.yml")
@@ -181,7 +188,7 @@ def footer():
     </ul></div>
     <div><h4>Hubungi Kami</h4>
       <p>{ADDRESS}</p>
-      <p>Telepon/WA: <a href="https://wa.me/{C["wa"]}">{C["phone"]}</a><br>Email: <a href="mailto:{C["email"]}">{C["email"]}</a><br>{C["hours"]}</p>
+      <p>Telepon/WA: <a href="https://wa.me/{C["wa"]}">{C["phone"]}</a><br>Email: <a href="mailto:{C["email"]}">{C["email"]}</a>{opt(HOURS, "<br>{}")}</p>
       <h4 style="margin-top:18px">Metode Pembayaran</h4>
       <div class="pay-methods"><span>Virtual Account</span><span>QRIS</span><span>E-Wallet</span><span>Kartu Kredit/Debit</span><span>Transfer Bank</span></div>
     </div>
@@ -289,7 +296,7 @@ def vo_plans():
         p = item(pid)
         out.append(f'''<div class="plan{' featured' if feat else ''}">{'<span class="tag">PALING DIMINATI</span>' if feat else ''}
   <h3>Paket {name}</h3><p class="muted small" style="margin:0">{plan.get("subtitle", "")}</p>
-  <p class="price">{rp(p["price"])}</p><p class="per">per {p["unit"]} · {TAX_NOTE}</p>
+  <p class="price">{rp(p["price"])}</p><p class="per">per {p["unit"]}{opt(TAX_NOTE, " · {}")}</p>
   {checklist(feats)}
   <a class="btn {'btn-primary' if feat else 'btn-navy'} btn-block" href="pesan.html?produk={pid}">Pilih Paket {name}</a>
 </div>''')
@@ -333,7 +340,7 @@ MERCHANT_BLOCK = f'''<div class="merchant"><dl>
   <dt>Alamat</dt><dd>{ADDRESS}</dd>
   <dt>Telepon / WhatsApp</dt><dd>{C["phone"]}</dd>
   <dt>Email</dt><dd>{C["email"]}</dd>
-  <dt>Jam operasional</dt><dd>{C["hours"]}</dd>
+{opt(HOURS, "  <dt>Jam operasional</dt><dd>{}</dd>")}
 </dl></div>'''
 
 
@@ -433,13 +440,13 @@ def build_vo():
     <span class="eyebrow">Apa yang Anda dapatkan</span>
     <h2>Tampil profesional tanpa sewa kantor penuh</h2>
     <p class="muted">Gunakan alamat {C["building"]} di kartu nama, website, dan dokumen bisnis Anda. Tamu disambut resepsionis kami, surat dan paket kami terima atas nama perusahaan Anda, dan saat butuh ruang kerja atau meeting, fasilitasnya siap dipakai.</p>
-    {checklist(["Alamat bisnis lengkap: " + C["building"] + ", " + C["unit"], "Surat keterangan domisili gedung", "Resepsionis &amp; layanan penerimaan tamu", "Penerimaan surat dan paket + notifikasi", "Kuota ruang kerja privat dan meeting room (sesuai paket)", "Konsultasi akuntansi &amp; perpajakan (sesuai paket)"])}
+    {checklist(["Alamat bisnis lengkap di " + C["building"], "Surat keterangan domisili gedung", "Resepsionis &amp; layanan penerimaan tamu", "Penerimaan surat dan paket + notifikasi", "Kuota ruang kerja privat dan meeting room (sesuai paket)", "Konsultasi akuntansi &amp; perpajakan (sesuai paket)"])}
   </div>
   <img src="assets/img/pintu-adindra-office.jpg" alt="Pintu masuk Adindra Office" loading="lazy" width="900" height="900">
 </div></section>
 
 <section class="section alt" id="paket"><div class="container">
-  <div class="center"><span class="eyebrow">Paket &amp; Harga</span><h2>Pilih paket virtual office</h2><p class="lead">Harga per tahun. {TAX_NOTE}</p></div>
+  <div class="center"><span class="eyebrow">Paket &amp; Harga</span><h2>Pilih paket virtual office</h2><p class="lead">Harga per tahun.{opt(TAX_NOTE, " {}")}</p></div>
   <div style="margin-top:40px">{vo_plans()}</div>
   <h3 style="margin-top:56px">Perbandingan lengkap</h3>
   {vo_table()}
@@ -473,11 +480,11 @@ def build_cowork():
   <img src="assets/img/area-kerja-bersama.jpg" alt="Area coworking Adindra Office" loading="lazy" width="900" height="900">
   <div>
     <span class="eyebrow">Fasilitas</span><h2>Semua yang Anda butuhkan untuk bekerja</h2>
-    {checklist(["Meja &amp; kursi ergonomis (hot desk)", "Wi-Fi berkecepatan tinggi", "Stopkontak di setiap meja", "Minuman gratis (kopi, teh, air mineral)", "Akses resepsionis dan area tunggu tamu", "Diskon pemakaian meeting room untuk member bulanan", "Jam pemakaian: " + C["hours"]])}
+    {checklist(["Meja &amp; kursi ergonomis (hot desk)", "Wi-Fi berkecepatan tinggi", "Stopkontak di setiap meja", "Minuman gratis (kopi, teh, air mineral)", "Akses resepsionis dan area tunggu tamu", "Diskon pemakaian meeting room untuk member bulanan"] + ([f"Jam pemakaian: {HOURS}"] if HOURS else []))}
   </div>
 </div></section>
 <section class="section alt"><div class="container">
-  <div class="center"><span class="eyebrow">Harga</span><h2>Paket coworking</h2><p class="lead">{TAX_NOTE}</p></div>
+  <div class="center"><span class="eyebrow">Harga</span><h2>Paket coworking</h2>{opt(TAX_NOTE, '<p class="lead">{}</p>')}</div>
   <div class="grid g2" style="margin-top:36px;max-width:860px;margin-left:auto;margin-right:auto">
     <div class="plan"><h3>Day Pass</h3><p class="muted small">Akses 1 hari kerja, cocok untuk pekerja lepas dan tamu.</p><p class="price">{rp(item("cw-day")["price"])}</p><p class="per">per hari</p>
       {checklist(["1 meja hot desk", "Wi-Fi &amp; minuman", "Berlaku pada tanggal yang dipilih"])}<a class="btn btn-navy btn-block" href="pesan.html?produk=cw-day">Pesan Day Pass</a></div>
@@ -502,13 +509,13 @@ def build_meeting():
     <span class="eyebrow">Spesifikasi</span><h2>Ruang meeting siap pakai</h2>
     <div class="table-wrap"><table class="price-table"><tbody>
       {"".join(f'<tr><th>{r["label"]}</th><td>{r["value"]}</td></tr>' for r in MEETING.get("specs", []))}
-      <tr><th>Jam pemakaian</th><td>{C["hours"]}</td></tr>
+      {opt(HOURS, "<tr><th>Jam pemakaian</th><td>{}</td></tr>")}
     </tbody></table></div>
   </div>
   <img src="assets/img/ruang-kerja-privat.jpg" alt="Ruang meeting Adindra Office" loading="lazy" width="900" height="900">
 </div></section>
 <section class="section alt"><div class="container" style="max-width:900px">
-  <div class="center"><span class="eyebrow">Harga</span><h2>Tarif meeting room</h2><p class="lead">{TAX_NOTE}</p></div>
+  <div class="center"><span class="eyebrow">Harga</span><h2>Tarif meeting room</h2>{opt(TAX_NOTE, '<p class="lead">{}</p>')}</div>
   {price_rows("Meeting Room")}
   <div class="info" style="margin-top:20px">Pembatalan paling lambat 24 jam sebelum jadwal mendapat refund penuh atau dapat dijadwalkan ulang. Detail di <a href="kebijakan-refund.html">Kebijakan Pembatalan &amp; Refund</a>.</div>
 </div></section>
@@ -533,7 +540,7 @@ def build_bf():
   <img src="assets/img/adindra-co.jpg" alt="Ruang konsultasi" loading="lazy" width="900" height="900">
 </div></section>
 <section class="section alt"><div class="container" style="max-width:900px">
-  <div class="center"><span class="eyebrow">Harga</span><h2>Tarif konsultasi</h2><p class="lead">{TAX_NOTE}</p></div>
+  <div class="center"><span class="eyebrow">Harga</span><h2>Tarif konsultasi</h2>{opt(TAX_NOTE, '<p class="lead">{}</p>')}</div>
   {price_rows("Konsultasi Akuntansi & Pajak")}
   <p class="small muted" style="margin-top:14px">Konsultasi akuntansi dan perpajakan juga sudah termasuk dalam paket Virtual Office Silver dan Gold. Untuk kebutuhan berkelanjutan (bulanan), hubungi kami untuk penawaran tertulis.</p>
 </div></section>
@@ -543,7 +550,7 @@ def build_bf():
 
 
 def build_harga():
-    body = page_hero("Daftar Harga Layanan", f"Semua harga dalam Rupiah. {TAX_NOTE}", "Harga") + f'''
+    body = page_hero("Daftar Harga Layanan", "Semua harga dalam Rupiah." + opt(TAX_NOTE, " {}"), "Harga") + f'''
 <section class="section"><div class="container">
   <h2>Virtual Office</h2>
   {vo_plans()}
@@ -661,7 +668,7 @@ def build_order():
         <dt>Jumlah</dt><dd id="s-qty">–</dd>
       </dl>
       <div class="summary total" style="position:static;display:flex;justify-content:space-between"><span>Total</span><span id="s-total">–</span></div>
-      <p class="small muted" style="margin-top:12px">{TAX_NOTE}</p>
+      {opt(TAX_NOTE, '<p class="small muted" style="margin-top:12px">{}</p>')}
       <h3 style="font-size:1rem;margin-top:18px">Metode pembayaran</h3>
       <div class="pay-methods"><span>Virtual Account</span><span>QRIS</span><span>E-Wallet</span><span>Kartu Kredit/Debit</span><span>Transfer Bank</span></div>
       <p class="small muted" style="margin-top:12px">Pembayaran diproses oleh mitra payment gateway berizin Bank Indonesia. Kami tidak menyimpan data kartu Anda.</p>
@@ -698,7 +705,7 @@ def build_thanks():
 def fill_tokens(text):
     tokens = {"brand": C["brand"], "nama_pt": C["legal"], "nib": C["nib"], "npwp": C["npwp"],
               "gedung": C["building"], "alamat": ADDRESS, "email": C["email"], "telepon": C["phone"],
-              "jam": C["hours"], "pajak": TAX_NOTE}
+              "jam": HOURS, "pajak": TAX_NOTE}
     for k, v in tokens.items():
         text = text.replace("{{" + k + "}}", str(v))
     return text
