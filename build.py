@@ -149,7 +149,7 @@ def header(active):
     return f'''<a class="skip" href="#main">Lewati ke konten</a>
 <div class="topbar"><div class="container">
   <span class="addr">📍 {C["building"]}, Kuningan – Jakarta Selatan</span>
-  <span>☎ <a href="tel:{C["wa"]}">{C["phone"]}</a> &nbsp;·&nbsp; ✉ <a href="mailto:{C["email"]}">{C["email"]}</a></span>
+  <span>☎ <a href="tel:+{C["wa"]}">{C["phone"]}</a> &nbsp;·&nbsp; ✉ <a href="mailto:{C["email"]}">{C["email"]}</a></span>
 </div></div>
 <header class="site-header"><div class="container nav">
   <a class="brand" href="index.html"><img src="assets/img/logo.png" alt="{C["brand"]}" width="440" height="211"></a>
@@ -167,7 +167,7 @@ def footer():
     <div>
       <img src="assets/img/logo-white.png" alt="{C["brand"]}" width="180" height="86" style="height:64px;width:auto;margin-bottom:16px">
       <p>{C["brand"]} menyediakan virtual office, coworking space, meeting room, serta konsultasi akuntansi &amp; perpajakan di {C["building"]}.</p>
-      <p class="small"><b style="color:#fff">{C["brand"]}</b> dioperasikan oleh <b style="color:#fff">{C["legal"]}</b><br>NIB {C["nib"]} · NPWP {C["npwp"]}</p>
+      <p class="small"><b style="color:#fff">{C["brand"]}</b> dioperasikan oleh <b style="color:#fff">{C["legal"]}</b>{opt(" · ".join(x for x in [opt(C.get("nib"),"NIB {}"), opt(C.get("npwp"),"NPWP {}")] if x), "<br>{}")}</p>
     </div>
     <div><h4>Layanan</h4><ul>
       <li><a href="virtual-office.html">Virtual Office</a></li>
@@ -335,8 +335,8 @@ GALLERY_MAIN = HOME.get("gallery", [])
 MERCHANT_BLOCK = f'''<div class="merchant"><dl>
   <dt>Nama usaha</dt><dd>{C["brand"]}</dd>
   <dt>Badan usaha</dt><dd>{C["legal"]}</dd>
-  <dt>NIB</dt><dd>{C["nib"]}</dd>
-  <dt>NPWP</dt><dd>{C["npwp"]}</dd>
+{opt(C.get("nib"), "  <dt>NIB</dt><dd>{}</dd>")}
+{opt(C.get("npwp"), "  <dt>NPWP</dt><dd>{}</dd>")}
   <dt>Alamat</dt><dd>{ADDRESS}</dd>
   <dt>Telepon / WhatsApp</dt><dd>{C["phone"]}</dd>
   <dt>Email</dt><dd>{C["email"]}</dd>
@@ -350,10 +350,10 @@ MERCHANT_BLOCK = f'''<div class="merchant"><dl>
 def build_index():
     H = HOME
     services = [
-        ("virtual-office.html", "ruang-kerja-jendela.jpg", "Virtual Office",
+        ("virtual-office.html", "virtual-office-resepsionis.jpg", "Virtual Office",
          "Alamat bisnis resmi di Ciputra World 2 lengkap dengan surat domisili gedung, resepsionis, dan penerimaan surat.",
          "Mulai " + rp(item("vo-bronze")["price"]) + " / " + item("vo-bronze")["unit"]),
-        ("coworking-space.html", "area-kerja-bersama.jpg", "Coworking Space",
+        ("coworking-space.html", "coworking-space.jpg", "Coworking Space",
          "Meja kerja siap pakai dengan internet cepat. Tersedia day pass dan membership bulanan.",
          "Mulai " + rp(item("cw-day")["price"]) + " / " + item("cw-day")["unit"]),
         ("meeting-room.html", "ruang-kerja-privat.jpg", "Meeting Room",
@@ -442,7 +442,7 @@ def build_vo():
     <p class="muted">Gunakan alamat {C["building"]} di kartu nama, website, dan dokumen bisnis Anda. Tamu disambut resepsionis kami, surat dan paket kami terima atas nama perusahaan Anda, dan saat butuh ruang kerja atau meeting, fasilitasnya siap dipakai.</p>
     {checklist(["Alamat bisnis lengkap di " + C["building"], "Surat keterangan domisili gedung", "Resepsionis &amp; layanan penerimaan tamu", "Penerimaan surat dan paket + notifikasi", "Kuota ruang kerja privat dan meeting room (sesuai paket)", "Konsultasi akuntansi &amp; perpajakan (sesuai paket)"])}
   </div>
-  <img src="assets/img/pintu-adindra-office.jpg" alt="Pintu masuk Adindra Office" loading="lazy" width="900" height="900">
+  <img src="assets/img/virtual-office-resepsionis.jpg" alt="Resepsionis Virtual Office Adindra Office" loading="lazy" width="933" height="1400">
 </div></section>
 
 <section class="section alt" id="paket"><div class="container">
@@ -477,7 +477,7 @@ def build_cowork():
                      "Meja kerja siap pakai dengan internet cepat dan suasana profesional. Datang, buka laptop, langsung kerja.",
                      "Coworking Space") + f'''
 <section class="section"><div class="container split">
-  <img src="assets/img/area-kerja-bersama.jpg" alt="Area coworking Adindra Office" loading="lazy" width="900" height="900">
+  <img src="assets/img/coworking-space.jpg" alt="Coworking space Adindra Office dengan pemandangan kota Jakarta" loading="lazy" width="1050" height="1400">
   <div>
     <span class="eyebrow">Fasilitas</span><h2>Semua yang Anda butuhkan untuk bekerja</h2>
     {checklist(["Meja &amp; kursi ergonomis (hot desk)", "Wi-Fi berkecepatan tinggi", "Stopkontak di setiap meja", "Minuman gratis (kopi, teh, air mineral)", "Akses resepsionis dan area tunggu tamu", "Diskon pemakaian meeting room untuk member bulanan"] + ([f"Jam pemakaian: {HOURS}"] if HOURS else []))}
@@ -575,7 +575,7 @@ def build_about():
     <span class="eyebrow">Profil perusahaan</span><h2>Lebih dari sekadar tempat bekerja</h2>
     <p>{C["brand"]} menyediakan virtual office, coworking space, meeting room, dan konsultasi akuntansi &amp; perpajakan bagi profesional, entrepreneur, startup, UMKM, dan perusahaan yang sedang berkembang.</p>
     <p>Kami percaya tempat bekerja berperan penting dalam membangun citra, produktivitas, dan perkembangan bisnis. Karena itu kami menghadirkan ruang, fasilitas, dan layanan profesional dalam satu lokasi strategis, dengan harga yang transparan dan proses yang mudah.</p>
-    <p>{C["brand"]} dioperasikan oleh <b>{C["legal"]}</b>, badan usaha yang terdaftar dengan NIB <b>{C["nib"]}</b>.</p>
+    <p>{C["brand"]} dioperasikan oleh <b>{C["legal"]}</b>, badan usaha yang terdaftar dan berdomisili di {C["building"]}{opt(C.get("nib"), ", NIB <b>{}</b>")}.</p>
   </div>
   <img src="assets/img/logo-dinding.jpg" alt="Resepsionis Adindra Office" loading="lazy" width="900" height="900">
 </div></section>
@@ -704,7 +704,7 @@ def build_thanks():
 
 
 def fill_tokens(text):
-    tokens = {"brand": C["brand"], "nama_pt": C["legal"], "nib": C["nib"], "npwp": C["npwp"],
+    tokens = {"brand": C["brand"], "nama_pt": C["legal"], "nib": C.get("nib") or "", "npwp": C.get("npwp") or "",
               "gedung": C["building"], "alamat": ADDRESS, "email": C["email"], "telepon": C["phone"],
               "jam": HOURS, "pajak": TAX_NOTE}
     for k, v in tokens.items():

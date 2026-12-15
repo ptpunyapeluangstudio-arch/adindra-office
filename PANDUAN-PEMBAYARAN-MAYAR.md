@@ -56,8 +56,8 @@ LANGKAH DAFTAR
 
 DOKUMEN UNTUK PT (siapkan scan/foto jelas, PDF/JPG)
 [ ] KTP Direktur (sesuai akta)
-[ ] NPWP Perusahaan (1000 0000 0724 8514)
-[ ] NIB (1012250086261), cetakan OSS dengan KBLI yang sesuai
+[ ] NPWP Perusahaan
+[ ] NIB, cetakan OSS dengan KBLI yang sesuai
 [ ] Akta pendirian/perubahan terakhir yang memuat pengangkatan Direktur
 [ ] SK Kemenkumham atas akta tersebut
 [ ] Halaman depan buku tabungan / screenshot m-banking (nama PT + no. rek)
@@ -79,8 +79,9 @@ DATA YANG DIISI DI FORM
    kebijakan refund yang dipublikasikan di website."
 
 TIPS AGAR CEPAT LOLOS
-- Nama PT, NIB, NPWP, alamat, email & telepon di website SAMA PERSIS dengan
-  dokumen (sudah tampil di footer & halaman Tentang).
+- Nama PT, alamat, email & telepon di website SAMA PERSIS dengan dokumen.
+  NIB & NPWP sengaja tidak ditampilkan di website (permintaan klien);
+  cukup diunggah sebagai dokumen di form verifikasi Mayar.
 - Lengkapi harga yang masih [IDR CALL] (lewat /admin > Pengaturan > Layanan
   & Harga). Reviewer suka melihat harga jelas.
 - Isi placeholder kapasitas meeting room yang masih tersisa.

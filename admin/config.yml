@@ -49,14 +49,14 @@ collections:
         fields:
           - {label: Nama brand, name: brand, widget: string}
           - {label: Nama badan usaha (PT/CV) – harus sama dengan NIB & rekening, name: legal, widget: string}
-          - {label: NIB, name: nib, widget: string}
-          - {label: NPWP perusahaan, name: npwp, widget: string}
+          - {label: NIB, name: nib, widget: string, required: false, hint: "Kosongkan agar tidak tampil di website"}
+          - {label: NPWP perusahaan, name: npwp, widget: string, required: false, hint: "Kosongkan agar tidak tampil di website"}
           - {label: Nama gedung, name: building, widget: string}
           - {label: Lantai & nomor unit, name: unit, widget: string}
           - {label: Jalan, name: street, widget: string}
           - {label: Kelurahan, kecamatan, kota, provinsi, name: area, widget: string}
           - {label: Kode pos, name: postal, widget: string}
-          - {label: Telepon (format tampilan), name: phone, widget: string, hint: "Contoh: +62 821-5451-2266"}
+          - {label: Telepon (format tampilan), name: phone, widget: string, hint: "Contoh: +62 878-6033-2839"}
           - {label: Nomor WhatsApp (format 62…, tanpa + dan spasi), name: wa, widget: string, pattern: ['^62[0-9]{8,13}$', 'Gunakan format 628xxxxxxxxxx']}
           - {label: Email, name: email, widget: string}
           - {label: Jam operasional, name: hours, widget: string}

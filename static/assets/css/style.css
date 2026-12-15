@@ -202,3 +202,4 @@ textarea{min-height:110px;resize:vertical}
 .menu .only-mobile{display:none}
 @media (max-width:980px){.menu .only-mobile{display:block;margin-top:8px}.menu .only-mobile a{background:var(--cyan);color:#fff;text-align:center;border-radius:999px}}
 @media (max-width:640px){.topbar .addr{display:none}.topbar .container{justify-content:center}}
+img[src*="virtual-office-resepsionis"]{object-position:50% 18%}
