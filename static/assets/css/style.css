@@ -87,7 +87,7 @@ p{margin:0 0 1em}
 .card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:28px;box-shadow:0 1px 0 rgba(0,0,0,.02)}
 .card h3{margin-top:0}
 .card.service{padding:0;overflow:hidden;display:flex;flex-direction:column}
-.card.service img{aspect-ratio:16/10;object-fit:cover;width:100%}
+.card.service img{aspect-ratio:1/1;object-fit:cover;width:100%}
 .card.service .body{padding:24px;display:flex;flex-direction:column;flex:1}
 .card.service .price-from{font-weight:700;color:var(--navy);margin:auto 0 14px}
 .icon{width:48px;height:48px;border-radius:12px;background:#e6f5fc;color:var(--cyan-2);display:grid;place-items:center;font-size:1.4rem;margin-bottom:14px}
