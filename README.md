@@ -142,3 +142,6 @@ Foto yang dipakai adalah foto asli dari website lama (gedung, lobi, ruang kerja)
 dikompres. Foto stok/AI (resepsionis AI, kalkulator, dll.) sengaja tidak dipakai. Untuk hasil
 terbaik, tambahkan foto asli meeting room dan area resepsionis. Upload lewat dashboard, atau simpan di
 `static/assets/img/` dengan nama yang sama untuk mengganti foto yang ada.
+
+## Pembayaran online (Mayar)
+Lihat `PANDUAN-PEMBAYARAN-MAYAR.md`. Endpoint: `api/checkout.php`, `api/webhook.php`. Konfigurasi rahasia di luar public_html: `~/adindra-config/mayar.php`.
