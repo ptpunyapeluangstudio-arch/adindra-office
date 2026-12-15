@@ -356,7 +356,7 @@ def build_index():
         ("coworking-space.html", "coworking-space.jpg", "Coworking Space",
          "Meja kerja siap pakai dengan internet cepat. Tersedia day pass dan membership bulanan.",
          "Mulai " + rp(item("cw-day")["price"]) + " / " + item("cw-day")["unit"]),
-        ("meeting-room.html", "ruang-kerja-privat.jpg", "Meeting Room",
+        ("meeting-room.html", "meeting-room.jpg", "Meeting Room",
          "Ruang rapat privat untuk meeting klien, interview, presentasi, dan training. Sewa per jam.",
          "Mulai " + rp(item("mr-small")["price"]) + " / " + item("mr-small")["unit"]),
         ("konsultasi-bisnis.html", "adindra-co.jpg", "Konsultasi Akuntansi & Pajak",
@@ -512,7 +512,7 @@ def build_meeting():
       {opt(HOURS, "<tr><th>Jam pemakaian</th><td>{}</td></tr>")}
     </tbody></table></div>
   </div>
-  <img src="assets/img/ruang-kerja-privat.jpg" alt="Ruang meeting Adindra Office" loading="lazy" width="900" height="900">
+  <img src="assets/img/meeting-room.jpg" alt="Meeting room Adindra Office dengan pemandangan kota Jakarta" loading="lazy" width="960" height="1280">
 </div></section>
 <section class="section alt"><div class="container" style="max-width:900px">
   <div class="center"><span class="eyebrow">Harga</span><h2>Tarif meeting room</h2>{opt(TAX_NOTE, '<p class="lead">{}</p>')}</div>
