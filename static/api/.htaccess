@@ -1,0 +1,5 @@
+# Hanya checkout.php dan webhook.php yang boleh diakses langsung
+<Files "lib.php">
+Require all denied
+</Files>
+Options -Indexes

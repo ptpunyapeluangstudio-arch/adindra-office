@@ -25,7 +25,7 @@ Syarat & Ketentuan ini mengatur pemesanan dan penggunaan layanan {{brand}} yang 
 ## 4. Harga dan pembayaran
 
 1. Harga yang berlaku adalah harga yang tercantum di website pada saat pemesanan, dalam mata uang Rupiah. {{pajak}}
-2. Pembayaran dapat dilakukan melalui Virtual Account, QRIS, e-wallet, kartu kredit/debit melalui mitra payment gateway berizin Bank Indonesia, atau transfer bank ke rekening atas nama {{nama_pt}}. Kami tidak pernah meminta pembayaran ke rekening pribadi.
+2. Pembayaran online diproses melalui platform pembayaran Mayar (mayar.id) dengan metode Virtual Account, QRIS, e-wallet, atau gerai Alfamart, atau melalui transfer bank ke rekening atas nama {{nama_pt}}. Kami tidak pernah meminta pembayaran ke rekening pribadi.
 3. Invoice/bukti pembayaran resmi dikirim ke email Pelanggan.
 4. Biaya layanan yang dikenakan oleh bank atau penyedia pembayaran (jika ada) ditampilkan sebelum pembayaran dilakukan.
 

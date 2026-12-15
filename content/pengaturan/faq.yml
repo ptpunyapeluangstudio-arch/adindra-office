@@ -15,7 +15,7 @@ items:
   - beranda
   - virtual-office
 - q: Bagaimana cara membayar?
-  a: Setelah mengisi formulir pemesanan, Anda dapat membayar melalui Virtual Account bank, QRIS, e-wallet, atau kartu kredit/debit melalui mitra payment gateway berizin Bank Indonesia. Transfer bank manual juga tersedia.
+  a: Isi formulir di halaman Pesan, lalu Anda diarahkan ke halaman pembayaran Mayar untuk membayar melalui Virtual Account bank, QRIS, e-wallet, atau Alfamart. Bukti pembayaran dikirim ke email Anda. Untuk layanan yang harganya belum tercantum, pesanan dikirim via WhatsApp dan tim kami mengirimkan tagihan.
   tampil_di:
   - beranda
 - q: Apakah bisa refund jika batal?

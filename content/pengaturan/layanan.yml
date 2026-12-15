@@ -6,7 +6,7 @@ items:
   unit: tahun
   qty_label: Durasi (tahun)
   max: 3
-  pay_link: ''
+  bayar_online: true
 - id: vo-silver
   group: Virtual Office
   name: Virtual Office – Paket Silver
@@ -14,7 +14,7 @@ items:
   unit: tahun
   qty_label: Durasi (tahun)
   max: 3
-  pay_link: ''
+  bayar_online: true
 - id: vo-gold
   group: Virtual Office
   name: Virtual Office – Paket Gold
@@ -22,7 +22,7 @@ items:
   unit: tahun
   qty_label: Durasi (tahun)
   max: 3
-  pay_link: ''
+  bayar_online: true
 - id: mr-small
   group: Meeting Room
   name: Meeting Room – kapasitas [X] orang
@@ -30,7 +30,7 @@ items:
   unit: jam
   qty_label: Durasi (jam)
   max: 10
-  pay_link: ''
+  bayar_online: true
 - id: mr-halfday
   group: Meeting Room
   name: Meeting Room – Paket Setengah Hari (4 jam)
@@ -38,7 +38,7 @@ items:
   unit: sesi
   qty_label: Jumlah sesi
   max: 5
-  pay_link: ''
+  bayar_online: true
 - id: cw-day
   group: Coworking Space
   name: Coworking – Day Pass
@@ -46,7 +46,7 @@ items:
   unit: hari
   qty_label: Jumlah hari
   max: 30
-  pay_link: ''
+  bayar_online: true
 - id: cw-month
   group: Coworking Space
   name: Coworking – Membership Bulanan
@@ -54,7 +54,7 @@ items:
   unit: bulan
   qty_label: Durasi (bulan)
   max: 12
-  pay_link: ''
+  bayar_online: true
 - id: bf-consult
   group: Konsultasi Akuntansi & Pajak
   name: Sesi Konsultasi Akuntansi / Perpajakan (60 menit)
@@ -62,4 +62,4 @@ items:
   unit: sesi
   qty_label: Jumlah sesi
   max: 10
-  pay_link: ''
+  bayar_online: false

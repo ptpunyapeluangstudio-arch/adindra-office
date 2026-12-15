@@ -190,7 +190,7 @@ def footer():
       <p>{ADDRESS}</p>
       <p>Telepon/WA: <a href="https://wa.me/{C["wa"]}">{C["phone"]}</a><br>Email: <a href="mailto:{C["email"]}">{C["email"]}</a>{opt(HOURS, "<br>{}")}</p>
       <h4 style="margin-top:18px">Metode Pembayaran</h4>
-      <div class="pay-methods"><span>Virtual Account</span><span>QRIS</span><span>E-Wallet</span><span>Kartu Kredit/Debit</span><span>Transfer Bank</span></div>
+      <div class="pay-methods"><span>Virtual Account</span><span>QRIS</span><span>E-Wallet</span><span>Alfamart</span></div>
     </div>
   </div>
   <div class="foot-legal">
@@ -409,7 +409,7 @@ def build_index():
   <div class="steps" style="margin-top:36px">
     <div class="step"><h3>Pilih layanan</h3><p class="muted">Pilih paket dan durasi di halaman pemesanan.</p></div>
     <div class="step"><h3>Isi data</h3><p class="muted">Lengkapi data pemesan dan setujui Syarat &amp; Ketentuan.</p></div>
-    <div class="step"><h3>Bayar online</h3><p class="muted">Bayar melalui Virtual Account, QRIS, e-wallet, atau kartu.</p></div>
+    <div class="step"><h3>Bayar online</h3><p class="muted">Bayar melalui Virtual Account, QRIS, e-wallet, atau Alfamart.</p></div>
     <div class="step"><h3>Aktivasi</h3><p class="muted">Tim kami mengonfirmasi dan mengaktifkan layanan Anda.</p></div>
   </div>
 </div></section>
@@ -456,7 +456,7 @@ def build_vo():
   <div class="center"><span class="eyebrow">Proses</span><h2>Cara berlangganan virtual office</h2></div>
   <div class="steps" style="margin-top:36px">
     <div class="step"><h3>Pilih paket</h3><p class="muted">Bronze, Silver, atau Gold, lalu isi formulir pemesanan.</p></div>
-    <div class="step"><h3>Bayar online</h3><p class="muted">Bayar melalui VA, QRIS, e-wallet, atau kartu.</p></div>
+    <div class="step"><h3>Bayar online</h3><p class="muted">Bayar melalui VA, QRIS, e-wallet, atau Alfamart.</p></div>
     <div class="step"><h3>Kirim dokumen</h3><p class="muted">KTP, NPWP, dan akta/SK (untuk badan usaha) untuk verifikasi.</p></div>
     <div class="step"><h3>Aktif</h3><p class="muted">Alamat aktif dan surat domisili terbit maksimal 2 hari kerja.</p></div>
   </div>
@@ -560,7 +560,7 @@ def build_harga():
   <h2>Meeting Room</h2>{price_rows("Meeting Room")}
   <h2 style="margin-top:48px">Coworking Space</h2>{price_rows("Coworking Space")}
   <h2 style="margin-top:48px">Konsultasi Akuntansi &amp; Pajak</h2>{price_rows("Konsultasi Akuntansi & Pajak")}
-  <div class="info" style="margin-top:32px">Pembayaran diproses melalui mitra payment gateway berizin Bank Indonesia (Virtual Account, QRIS, e-wallet, kartu kredit/debit) atau transfer bank ke rekening atas nama <b>{C["legal"]}</b>. Ketentuan pembatalan: <a href="kebijakan-refund.html">Kebijakan Pembatalan &amp; Refund</a>.</div>
+  <div class="info" style="margin-top:32px">Pembayaran online diproses secara aman melalui <b>Mayar</b> (Virtual Account, QRIS, e-wallet, Alfamart) atas nama <b>{C["legal"]}</b>. Ketentuan pembatalan: <a href="kebijakan-refund.html">Kebijakan Pembatalan &amp; Refund</a>.</div>
 </div></section>
 {cta()}'''
     page("harga.html", "Daftar Harga Virtual Office, Meeting Room & Coworking | Adindra Office",
@@ -655,6 +655,7 @@ def build_order():
 
     <h2 style="font-size:1.4rem;margin:12px 0 0">3. Persetujuan</h2>
     <label class="check"><input type="checkbox" id="setuju" required> <span>Saya telah membaca dan menyetujui <a href="syarat-ketentuan.html" target="_blank">Syarat &amp; Ketentuan</a>, <a href="kebijakan-refund.html" target="_blank">Kebijakan Pembatalan &amp; Refund</a>, dan <a href="kebijakan-privasi.html" target="_blank">Kebijakan Privasi</a>.</span></label>
+    <div class="hidden" aria-hidden="true"><label for="website">Website</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
     <p id="form-error" class="note hidden" role="alert"></p>
     <button class="btn btn-primary btn-block" type="submit" id="pay-btn">Lanjut ke Pembayaran</button>
   </form>
@@ -670,14 +671,14 @@ def build_order():
       <div class="summary total" style="position:static;display:flex;justify-content:space-between"><span>Total</span><span id="s-total">–</span></div>
       {opt(TAX_NOTE, '<p class="small muted" style="margin-top:12px">{}</p>')}
       <h3 style="font-size:1rem;margin-top:18px">Metode pembayaran</h3>
-      <div class="pay-methods"><span>Virtual Account</span><span>QRIS</span><span>E-Wallet</span><span>Kartu Kredit/Debit</span><span>Transfer Bank</span></div>
-      <p class="small muted" style="margin-top:12px">Pembayaran diproses oleh mitra payment gateway berizin Bank Indonesia. Kami tidak menyimpan data kartu Anda.</p>
+      <div class="pay-methods"><span>Virtual Account</span><span>QRIS</span><span>E-Wallet</span><span>Alfamart</span></div>
+      <p class="small muted" style="margin-top:12px">Pembayaran diproses secara aman melalui Mayar (mayar.id). Layanan tanpa harga atau yang perlu konfirmasi jadwal dikirim ke tim kami via WhatsApp.</p>
     </div>
     <div id="order-done" class="success hidden" style="margin-top:20px">
       <h3>Pesanan tercatat ✓</h3>
       <p>Nomor pesanan: <b id="order-id"></b></p>
-      <p class="small">Jika halaman pembayaran tidak terbuka otomatis, klik tombol di bawah untuk mengirim pesanan ke tim kami. Tautan pembayaran/invoice akan dikirim ke WhatsApp dan email Anda.</p>
-      <a class="btn btn-primary btn-block" id="order-wa" target="_blank" rel="noopener" href="#">Kirim pesanan via WhatsApp</a>
+      <p class="small" id="done-msg"></p>
+      <a class="btn btn-primary btn-block" id="order-wa" rel="noopener" href="#">Lanjut</a>
     </div>
   </aside>
 </div></section>'''
@@ -692,7 +693,7 @@ def build_thanks():
   <div class="card">
     <h2>Langkah berikutnya</h2>
     <ol>
-      <li>Simpan bukti pembayaran dari payment gateway.</li>
+      <li>Simpan bukti pembayaran dari Mayar (juga dikirim ke email Anda).</li>
       <li>Untuk Virtual Office: kirim foto KTP, NPWP, dan akta/SK (badan usaha) ke <a href="mailto:{C["email"]}">{C["email"]}</a> atau WhatsApp kami.</li>
       <li>Tim kami mengonfirmasi pesanan dalam 1×24 jam kerja.</li>
     </ol>
@@ -788,12 +789,19 @@ def build_misc():
            "<IfModule mod_headers.c>", 'Header set X-Content-Type-Options "nosniff"',
            'Header set X-Frame-Options "SAMEORIGIN"', 'Header set Referrer-Policy "strict-origin-when-cross-origin"', "</IfModule>"]
     (OUT / ".htaccess").write_text("\n".join(ht) + "\n")
-    keys = ("id", "group", "name", "price", "unit", "qty_label", "max", "pay_link")
-    cat = [{k: p.get(k) for k in keys} for p in CATALOG]
+    keys = ("id", "group", "name", "price", "unit", "qty_label", "max")
+    cat = []
+    for p in CATALOG:
+        row = {k: p.get(k) for k in keys}
+        row["price"] = int(p["price"]) if p.get("price") not in (None, "") else None
+        row["bayar_online"] = bool(p.get("bayar_online", True)) and row["price"] is not None
+        cat.append(row)
     (OUT / "assets/js/catalog.js").write_text(
         "/* Dibuat otomatis oleh build.py dari content/pengaturan/layanan.yml */\n"
         f"window.ADINDRA = {json.dumps({'wa': C['wa'], 'email': C['email'], 'empty_label': PRICE_EMPTY, 'catalog': cat}, ensure_ascii=False, indent=1)};\n",
         encoding="utf-8")
+    (OUT / "api").mkdir(exist_ok=True)
+    (OUT / "api/catalog.json").write_text(json.dumps({"items": cat}, ensure_ascii=False, indent=1), encoding="utf-8")
     body = page_hero("Halaman tidak ditemukan", "Maaf, halaman yang Anda cari tidak tersedia.", "404") + \
         '<section class="section"><div class="container center"><a class="btn btn-primary" href="index.html">Kembali ke Beranda</a></div></section>'
     page("404.html", f"Halaman tidak ditemukan | {C['brand']}", "Halaman tidak ditemukan.", body)

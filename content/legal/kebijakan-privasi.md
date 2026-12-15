@@ -9,7 +9,7 @@ updated: '2026-12-14'
 
 - **Data identitas & kontak**: nama, email, nomor telepon/WhatsApp, nama perusahaan.
 - **Dokumen verifikasi** (khusus Virtual Office): KTP, NPWP, akta pendirian/SK Kemenkumham.
-- **Data transaksi**: layanan yang dipesan, nominal, waktu, dan status pembayaran. Data kartu dan rekening diproses langsung oleh mitra payment gateway; Kami **tidak** menyimpan nomor kartu Anda.
+- **Data transaksi**: layanan yang dipesan, nominal, waktu, dan status pembayaran. Data rekening/e-wallet yang Anda gunakan untuk membayar diproses langsung oleh Mayar dan mitra pembayarannya; Kami **tidak** menyimpan data tersebut.
 - **Data teknis**: alamat IP, jenis perangkat, dan statistik kunjungan website yang dikumpulkan secara agregat.
 
 ## 2. Tujuan penggunaan data
@@ -28,7 +28,7 @@ Kami memproses data berdasarkan pelaksanaan perjanjian layanan dengan Anda, pers
 
 Kami tidak menjual data pribadi Anda. Data hanya dibagikan seperlunya kepada:
 
-- Mitra payment gateway dan bank untuk memproses pembayaran;
+- Mayar (mayar.id) beserta mitra bank dan penyedia pembayarannya untuk memproses pembayaran;
 - Pengelola gedung {{gedung}} untuk keperluan akses dan domisili;
 - Instansi pemerintah apabila diwajibkan oleh peraturan perundang-undangan.
 

@@ -72,7 +72,7 @@ collections:
           - label: Daftar layanan
             name: items
             widget: list
-            summary: "{{fields.name}} – {{fields.price}}/{{fields.unit}}"
+            summary: "{{fields.name}} – {{fields.price}}/{{fields.unit}} (online: {{fields.bayar_online}})"
             fields:
               - {label: Kode layanan (jangan diubah untuk layanan yang sudah ada), name: id, widget: string, pattern: ['^[a-z0-9-]+$', 'Huruf kecil, angka, dan tanda - saja']}
               - {label: Kategori, name: group, widget: select, options: ["Virtual Office", "Meeting Room", "Coworking Space", "Konsultasi Akuntansi & Pajak"]}
@@ -81,7 +81,7 @@ collections:
               - {label: Satuan, name: unit, widget: select, options: [tahun, bulan, hari, jam, sesi]}
               - {label: Label jumlah di form pemesanan, name: qty_label, widget: string, hint: "Contoh: Durasi (jam)"}
               - {label: Jumlah maksimal per pesanan, name: max, widget: number, value_type: int, min: 1, default: 1}
-              - {label: Tautan pembayaran (Payment Link dari payment gateway), name: pay_link, widget: string, required: false, hint: "Kosongkan jika belum ada; pesanan akan dikirim via WhatsApp"}
+              - {label: Bisa dibayar online via Mayar, name: bayar_online, widget: boolean, default: true, required: false, hint: "Matikan bila layanan harus dipesan via WhatsApp. Layanan tanpa harga otomatis via WhatsApp."}
 
       - name: virtual-office
         label: Paket Virtual Office
