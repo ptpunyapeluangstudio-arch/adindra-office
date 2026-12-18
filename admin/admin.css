@@ -1,0 +1,149 @@
+/* =========================================================
+   Dashboard Admin Adindra Office – tema tampilan Decap CMS
+   (warna & font mengikuti website adindraoffice.id)
+   ========================================================= */
+:root {
+  --ado-navy: #12305a; --ado-navy-2: #0c2343; --ado-cyan: #1ea7e1; --ado-cyan-2: #0d8cc4;
+  --ado-ink: #16233a; --ado-muted: #5b6a80; --ado-line: #e3e8ef; --ado-bg: #f3f6fa;
+  --ado-radius: 14px; --ado-shadow: 0 6px 24px rgba(18, 48, 90, .08);
+}
+html, body { background: var(--ado-bg) !important; }
+body, button, input, select, textarea,
+[class*="-AppHeader"], [class*="-Sidebar"], [class*="-Collection"], [class*="-ListCard"], [class*="-Toolbar"],
+[class*="-ControlContainer"], [class*="-FieldLabel"] {
+  font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif !important;
+}
+
+/* ---------- Layar memuat ---------- */
+.ado-boot { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 14px; background: linear-gradient(160deg, #fff 0%, #eaf4fb 100%); z-index: 0; color: var(--ado-muted); font: 500 15px "Plus Jakarta Sans", sans-serif; }
+.ado-boot img { width: 190px; height: auto; }
+#nc-root ~ .ado-boot, body:has(#nc-root > *) .ado-boot { display: none; }
+
+/* ---------- Halaman login ---------- */
+[class*="-StyledAuthenticationPage"] {
+  background: radial-gradient(circle at 15% 10%, rgba(30, 167, 225, .25), transparent 45%),
+              linear-gradient(150deg, var(--ado-navy) 0%, var(--ado-navy-2) 100%) !important;
+  min-height: 100vh; justify-content: center !important; gap: 0 !important; position: relative;
+}
+[class*="-StyledAuthenticationPage"]::before {
+  content: ""; display: block; width: 420px; max-width: 90vw; height: 380px; position: absolute; left: 50%; top: 50%;
+  transform: translate(-50%, -56%); background: #fff; border-radius: 22px; box-shadow: 0 30px 80px rgba(0, 0, 0, .35); z-index: 0;
+}
+[class*="-StyledAuthenticationPage"] > * { position: relative; z-index: 1; }
+[class*="-StyledAuthenticationPage"] > span:first-child,
+[class*="-StyledAuthenticationPage"] [class*="-IconWrapper"] { display: none !important; }
+[class*="-StyledAuthenticationPage"] > img,
+[class*="-StyledAuthenticationPage"] [class*="-CustomLogoIcon"] { display: none !important; }
+[class*="-StyledAuthenticationPage"]::after {
+  content: "Dashboard pengelolaan website adindraoffice.id"; position: absolute; left: 50%; top: 50%;
+  transform: translate(-50%, -2px); width: 340px; text-align: center; color: var(--ado-muted); font-size: 14px; z-index: 1;
+}
+[class*="-LoginButton"] {
+  order: -1; margin-top: 0 !important; padding: 14px 34px !important; height: auto !important; border-radius: 999px !important;
+  background: var(--ado-cyan) !important; color: #fff !important; font-weight: 700 !important; font-size: 15px !important;
+  box-shadow: 0 10px 24px rgba(30, 167, 225, .35) !important; position: relative; top: 70px;
+}
+[class*="-LoginButton"]::before {
+  content: ""; position: absolute; left: 50%; top: -150px; transform: translateX(-50%);
+  width: 200px; height: 96px; background: url("/assets/img/logo.png") center/contain no-repeat; pointer-events: none;
+}
+[class*="-LoginButton"]:hover { background: var(--ado-cyan-2) !important; }
+[class*="-LoginButton"] [class*="-IconWrapper"], [class*="-LoginButton"] svg { display: none !important; }
+[class*="-GoBackButtonStyle"] { color: rgba(255, 255, 255, .8) !important; position: absolute !important; bottom: 28px; }
+[class*="-GoBackButtonStyle"] * { color: inherit !important; }
+
+/* ---------- Header atas ---------- */
+[class*="-AppHeader-"], [class*="-AppHeader "] , header[class*="AppHeader"] {
+  background: var(--ado-navy) !important; box-shadow: 0 2px 14px rgba(12, 35, 67, .25) !important; height: 64px !important;
+}
+[class*="-AppHeaderContent"] { max-width: 1320px !important; margin: 0 auto !important; height: 64px !important; padding: 0 24px !important; }
+[class*="-AppHeaderContent"]::before {
+  content: ""; flex: 0 0 auto; width: 112px; height: 40px; margin-right: 28px; align-self: center;
+  background: url("/assets/img/logo-white.png") left center/contain no-repeat;
+}
+[class*="-AppHeaderNavLink"], [class*="-AppHeaderButton"] { color: rgba(255, 255, 255, .72) !important; font-weight: 600 !important; }
+[class*="-AppHeaderNavLink"] svg, [class*="-AppHeaderButton"] svg { color: inherit !important; fill: currentColor; }
+[class*="-AppHeaderNavLink"]:hover, [class*="-AppHeaderButton"]:hover, .header-link-active { color: #fff !important; }
+.header-link-active { box-shadow: inset 0 -3px 0 var(--ado-cyan); }
+[class*="-AppHeaderSiteLink"], [class*="-AppHeaderTestRepoIndicator"] { color: rgba(255, 255, 255, .8) !important; font-weight: 600; }
+[class*="-AppHeaderSiteLink"]::before { content: "↗ Lihat website "; font-size: 12px; opacity: .7; margin-right: 2px; }
+[class*="-AppHeaderSiteLink"]:hover { color: #fff !important; }
+[class*="-AppHeaderQuickNewButton"], [class*="-AppHeaderActions"] [class*="-StyledDropdownButton"] {
+  background: var(--ado-cyan) !important; color: #fff !important; border-radius: 999px !important; padding: 0 34px 0 18px !important; font-weight: 700 !important;
+}
+
+/* ---------- Area utama ---------- */
+[class*="-AppMainContainer"] { max-width: 1320px !important; margin: 0 auto !important; }
+[class*="-CollectionContainer"] { margin: 28px 24px !important; }
+[class*="-CollectionMain"] { flex: 1 1 auto; max-width: none !important; }
+[class*="-CollectionTopContainer"] { max-width: none !important; }
+
+/* Sidebar */
+[class*="-SidebarContainer"] { border-radius: var(--ado-radius) !important; box-shadow: var(--ado-shadow) !important; width: 270px !important; overflow: hidden; }
+[class*="-SidebarHeading"] { font-size: 13px !important; letter-spacing: .08em; text-transform: uppercase; color: var(--ado-muted) !important; padding-top: 24px !important; }
+[class*="-SidebarNavLink"] { font-weight: 600 !important; color: var(--ado-ink) !important; border-left: 4px solid transparent !important; padding: 12px 20px !important; background: transparent !important; }
+[class*="-SidebarNavLink"]:hover, .sidebar-active {
+  background: #e8f5fc !important; color: var(--ado-navy) !important; border-color: var(--ado-cyan) !important;
+}
+[class*="-SidebarNavLink"] svg { color: var(--ado-cyan-2) !important; }
+[class*="-SearchInput"] { border-radius: 999px !important; }
+
+/* Judul koleksi */
+[class*="-CollectionTopContainer"] {
+  border-radius: var(--ado-radius) !important; box-shadow: var(--ado-shadow) !important; padding: 26px 28px !important;
+  background: linear-gradient(120deg, #fff 60%, #eaf6fd 100%) !important; border-left: 5px solid var(--ado-cyan);
+}
+[class*="-CollectionTopHeading"] { color: var(--ado-navy) !important; font-weight: 800 !important; font-size: 26px !important; }
+[class*="-CollectionTopDescription"] { color: var(--ado-muted) !important; font-size: 14.5px !important; line-height: 1.6; }
+[class*="-CollectionTopNewButton"] {
+  background: var(--ado-cyan) !important; color: #fff !important; border-radius: 999px !important; font-weight: 700 !important;
+  padding: 0 22px !important; box-shadow: 0 8px 18px rgba(30, 167, 225, .3) !important;
+}
+[class*="-CollectionTopNewButton"]:hover { background: var(--ado-cyan-2) !important; }
+
+/* Daftar konten */
+[class*="-ListCard-"], [class*="-ListCard "] {
+  border-radius: 12px !important; box-shadow: 0 2px 10px rgba(18, 48, 90, .06) !important; border: 1px solid var(--ado-line) !important;
+  transition: transform .15s, box-shadow .15s, border-color .15s;
+}
+[class*="-ListCard-"]:hover { transform: translateY(-1px); border-color: var(--ado-cyan) !important; box-shadow: 0 8px 22px rgba(18, 48, 90, .1) !important; }
+[class*="-ListCardLink"] { padding: 18px 22px !important; }
+[class*="-ListCardTitle"] { color: var(--ado-navy) !important; font-weight: 700 !important; }
+[class*="-ListCardLink"]::after { content: "Ubah →"; float: right; color: var(--ado-cyan-2); font-weight: 600; font-size: 14px; margin-top: -22px; }
+[class*="-GridCard"] { border-radius: 12px !important; overflow: hidden; }
+[class*="-ViewControlsButton"]:hover svg { color: var(--ado-cyan-2) !important; }
+
+/* ---------- Editor ---------- */
+[class*="-ToolbarContainer"] { box-shadow: 0 2px 14px rgba(12, 35, 67, .12) !important; }
+[class*="-ToolbarSectionBackLink"] { background: var(--ado-navy) !important; }
+[class*="-ToolbarSectionBackLink"], [class*="-ToolbarSectionBackLink"] * { color: #fff !important; }
+[class*="-ToolbarSectionBackLink"]:hover { background: var(--ado-navy-2) !important; }
+[class*="-ToolbarSectionMain"] [class*="-StyledDropdownButton"],
+[class*="-ToolbarSectionMain"] button[class*="PublishButton"],
+[class*="-ToolbarSubSectionFirst"] button {
+  border-radius: 999px !important; font-weight: 700 !important;
+}
+[class*="-ToolbarSubSectionFirst"] [class*="-StyledDropdownButton"],
+[class*="-ToolbarSubSectionFirst"] [class*="PublishButton"],
+[class*="-ToolbarSubSectionFirst"] [class*="SaveButton"] { background: var(--ado-cyan) !important; color: #fff !important; }
+[class*="-FieldLabel"] { font-weight: 700 !important; letter-spacing: .01em; }
+[class*="-ControlContainer"] input:focus, [class*="-ControlContainer"] textarea:focus { outline: none; }
+[class*="-ControlContainer"] [class*="-FieldLabel"][class*="Active"] { background: var(--ado-cyan) !important; color: #fff !important; }
+[class*="-FileWidgetButton"] { border-radius: 999px !important; }
+[class*="-ToggleBackground"][class*="Active"], [class*="-ToggleBackground"][class*="active"] { background: var(--ado-cyan) !important; }
+
+/* ---------- Layar kecil (HP/tablet) ---------- */
+@media (max-width: 800px) {
+  [class*="-AppHeaderContent"]::before { display: none; }
+  [class*="-AppHeaderSiteLink"]::before { content: ""; }
+  [class*="-AppHeaderSiteLink"], [class*="-AppHeaderTestRepoIndicator"] { display: none !important; }
+  [class*="-AppHeaderContent"] { padding: 0 10px !important; }
+  [class*="-AppHeaderNavLink"], [class*="-AppHeaderButton"] { padding: 0 10px !important; font-size: 14px !important; }
+  [class*="-AppHeaderQuickNewButton"], [class*="-AppHeaderActions"] [class*="-StyledDropdownButton"] { display: none !important; }
+  [class*="-CollectionContainer"] { margin: 16px 12px !important; }
+  [class*="-CollectionMain"] { min-width: 0 !important; width: 100% !important; padding: 0 !important; }
+  [class*="-CollectionTopContainer"] { padding: 20px !important; width: auto !important; max-width: 100% !important; box-sizing: border-box; }
+  [class*="-CollectionTopHeading"] { font-size: 22px !important; }
+  [class*="-SidebarContainer"] { width: auto !important; }
+}

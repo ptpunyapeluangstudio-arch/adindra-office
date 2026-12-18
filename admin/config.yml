@@ -15,32 +15,16 @@ backend:
 site_url: https://adindraoffice.id
 display_url: https://adindraoffice.id
 logo_url: /assets/img/logo.png
+locale: id
 
 media_folder: static/assets/uploads
 public_folder: /assets/uploads
 
 collections:
-  # ------------------------------------------------------------------ ARTIKEL
-  - name: artikel
-    label: Artikel
-    label_singular: Artikel
-    description: Artikel blog yang tampil di halaman Artikel dan di beranda (3 terbaru).
-    folder: content/artikel
-    create: true
-    slug: "{{slug}}"
-    sortable_fields: [date, title]
-    summary: "{{title}} ({{date}})"
-    fields:
-      - {label: Judul, name: title, widget: string}
-      - {label: Tanggal, name: date, widget: datetime, format: "YYYY-MM-DD", date_format: "DD/MM/YYYY", time_format: false}
-      - {label: Ringkasan (untuk Google & kartu artikel, maks. 160 karakter), name: description, widget: text}
-      - {label: Gambar utama, name: image, widget: image, required: false}
-      - {label: Simpan sebagai draf (tidak ditampilkan), name: draft, widget: boolean, default: false, required: false}
-      - {label: Isi artikel, name: body, widget: markdown}
-
   # --------------------------------------------------------------- PENGATURAN
   - name: pengaturan
     label: Pengaturan Website
+    description: Data perusahaan, harga layanan, paket virtual office, isi beranda, FAQ, dan spesifikasi meeting room. Perubahan tampil di website ±2 menit setelah disimpan.
     editor: {preview: false}
     files:
       - name: perusahaan
@@ -164,6 +148,24 @@ collections:
             fields:
               - {label: Judul, name: label, widget: string}
               - {label: Isi, name: value, widget: string}
+
+  # ------------------------------------------------------------------ ARTIKEL
+  - name: artikel
+    label: Artikel
+    label_singular: Artikel
+    description: Artikel blog yang tampil di halaman Artikel dan di beranda (3 terbaru). Klik "Tambah Artikel" untuk menulis artikel baru.
+    folder: content/artikel
+    create: true
+    slug: "{{slug}}"
+    sortable_fields: [date, title]
+    summary: "{{title}} ({{date}})"
+    fields:
+      - {label: Judul, name: title, widget: string}
+      - {label: Tanggal, name: date, widget: datetime, format: "YYYY-MM-DD", date_format: "DD/MM/YYYY", time_format: false}
+      - {label: Ringkasan (untuk Google & kartu artikel, maks. 160 karakter), name: description, widget: text}
+      - {label: Gambar utama, name: image, widget: image, required: false}
+      - {label: Simpan sebagai draf (tidak ditampilkan), name: draft, widget: boolean, default: false, required: false}
+      - {label: Isi artikel, name: body, widget: markdown}
 
   # -------------------------------------------------------------------- LEGAL
   - name: legal
