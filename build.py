@@ -442,7 +442,7 @@ def build_vo():
     <p class="muted">Gunakan alamat {C["building"]} di kartu nama, website, dan dokumen bisnis Anda. Tamu disambut resepsionis kami, surat dan paket kami terima atas nama perusahaan Anda, dan saat butuh ruang kerja atau meeting, fasilitasnya siap dipakai.</p>
     {checklist(["Alamat bisnis lengkap di " + C["building"], "Surat keterangan domisili gedung", "Resepsionis &amp; layanan penerimaan tamu", "Penerimaan surat dan paket + notifikasi", "Kuota ruang kerja privat dan meeting room (sesuai paket)", "Konsultasi akuntansi &amp; perpajakan (sesuai paket)"])}
   </div>
-  <img src="assets/img/virtual-office-resepsionis.jpg" alt="Resepsionis Virtual Office Adindra Office" loading="lazy" width="933" height="1400">
+  <img src="assets/img/virtual-office-tim.jpg" alt="Tim profesional Virtual Office Adindra Office" loading="lazy" width="1600" height="900">
 </div></section>
 
 <section class="section alt" id="paket"><div class="container">

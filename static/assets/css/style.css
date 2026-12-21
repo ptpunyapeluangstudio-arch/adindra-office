@@ -204,3 +204,4 @@ textarea{min-height:110px;resize:vertical}
 @media (max-width:640px){.topbar .addr{display:none}.topbar .container{justify-content:center}}
 img[src*="virtual-office-resepsionis"]{object-position:50% 18%}
 img[src*="meeting-room.jpg"]{object-position:50% 60%}
+img[src*="virtual-office-tim"]{object-position:50% 30%}
