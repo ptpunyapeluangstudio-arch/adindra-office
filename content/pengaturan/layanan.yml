@@ -42,7 +42,7 @@ items:
   - id: cw-day
     group: Coworking Space
     name: Coworking – Day Pass
-    price: null
+    price: 100000
     unit: hari
     qty_label: Jumlah hari
     max: 30
